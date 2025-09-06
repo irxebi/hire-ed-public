@@ -1,17 +1,17 @@
-# team000-sample
+# team121-121
 
 ## Basic Information
 
 |   Info      |        Description     |
 | ----------- | ---------------------- |
-| TeamID      |        Team-000        |
-| TeamName    |         sample         |
-| Captain     |       Abdu Alawini     |
-| Captain     |  alawini@illinois.edu  |
-| Member1     |  Shadman Saqib Eusuf   |
-| Member1     |  seusuf2@illinois.edu  |
-| Member2     |     Aryaman Nasare     |
-| Member2     |  nasare2@illinois.edu  |
+| TeamID      |        Team-121        |
+| TeamName    |           121          |
+| Captain     |        Lucy Wu         |
+| Captain     |  lucywu3@illinois.edu  |
+| Member1     |     Josephine Lee      |
+| Member1     |    jl221@illinois.edu  |
+| Member2     |     Eunice Choi        |
+| Member2     | eunicec4@illinois.edu  |
 | Member3     |                        |
 | Member3     |                        |
 
