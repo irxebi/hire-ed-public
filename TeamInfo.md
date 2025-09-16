@@ -12,8 +12,8 @@
 | Member1     | jl221@illinois.edu     |
 | Member2     | Eunice Choi            |
 | Member2     | eunicec4@illinois.edu  |
-| Member3     |                        |
-| Member3     |                        |
+| Member3     | Anish Pokharkar        |
+| Member3     | anishsp3@illinois.edu  |
 
 ## Project Information
 
