@@ -1,7 +1,7 @@
 # Project Proposal
 
 ## Project Title
-**HireEd**
+### **HireEd**
 
 ## Project Summary
 This project aims to design and implement a database system that bridges the gap between academic courses and career requirements. Many students struggle to identify which courses best prepare them for the jobs they aspire to pursue. Our system integrates labor market skill data with course catalog information to generate personalized recommendations.
