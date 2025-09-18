@@ -33,11 +33,13 @@ User Accounts
 * Read: The user can view their profile and saved data (e.g., completed courses, saved jobs).
 * Update: The user can edit their profile details and academic history.
 * Delete: The user can delete their account, which removes all associated data (courses, preferences, saved jobs).
+
 Courses
 * Create: The user can add completed or planned courses to their profile by selecting from a searchable course catalog.
 * Read: The user can view all added courses in their profile, including course descriptions and associated skills.
 * Update: The user can change the status of a course (e.g., planned → completed).
 * Delete: The user can remove a course from their academic history.
+
 Jobs
 * Read/Search:
   * Filter jobs by skills learned in selected courses.
@@ -45,10 +47,12 @@ Jobs
   * View detailed job descriptions, required skills, and links to apply.
 * Save (Create): Users can bookmark jobs for later viewing.
 * Delete: Users can remove saved jobs from their profile.
+
 Reverse Matching (Job → Courses)
 * Input: User can enter a job title or description manually.
 * Output: The system suggests a list of relevant courses that cover the skills required for that job.
 * Save (Create): Users can bookmark suggested courses or add them to their planned academic path.
+
 Skills Mapping (Behind the Scenes)
 * When a course is added, the app uses a skills database to associate the course with a list of relevant job-ready skills.
 * When viewing a job, the app matches the job’s required skills to the skills learned from the user’s completed courses.
