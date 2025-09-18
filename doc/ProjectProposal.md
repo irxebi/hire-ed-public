@@ -58,7 +58,7 @@ Skills Mapping (Behind the Scenes)
 * When viewing a job, the app matches the job’s required skills to the skills learned from the user’s completed courses.
 
 ## UI Mockup
-Please refer to *UIMockup.png* under the *doc* folder.
+![UI Mockup](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/doc/UIMockup.png)
 
 ## Work Distribution
 We will divide our project into two groups, frontend and backend, while ensuring collaboration across both so that every team member gains experience with the entire development process. Frontend members (Eunice and Anish) will focus on designing and implementing the user interface, making sure all components are functional, connecting to backend API, and creating visual components including the interactive dashboard, charts, and input forms. Backend members (Josephine and Lucy) will handle the data ETL process, design the database, and connect and test external APIs or AI models for job description features and bi-directional search. 
