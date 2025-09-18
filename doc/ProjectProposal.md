@@ -59,6 +59,7 @@ Skills Mapping (Behind the Scenes)
 
 ## UI Mockup
 
+
 ## Work Distribution
 We will divide our project into two groups, frontend and backend, while ensuring collaboration across both so that every team member gains experience with the entire development process. Frontend members (Eunice and Anish) will focus on designing and implementing the user interface, making sure all components are functional, connecting to backend API, and creating visual components including the interactive dashboard, charts, and input forms. Backend members (Josephine and Lucy) will handle the data ETL process, design the database, and connect and test external APIs or AI models for job description features and bi-directional search. 
 Although responsibilities will be split, we plan to maintain overlap between the groups with each member assisting in different areas when necessary and all members participating in documentation and testing processes. Potential tools we could use for frontend include React, Chart.js, and D3.js for visualizations and other components. For the backend, we could use Python for Flask and other libraries.
