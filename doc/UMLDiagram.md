@@ -1,4 +1,4 @@
-# UML Diagram & __________
+# UML Diagram & Relational Schema
 
 ## UML Diagram
 (Insert later)
