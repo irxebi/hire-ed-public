@@ -23,7 +23,7 @@
 * **Institutions:** Contains information about institutions that provide courses. Attributes include:
   * ```inst_id``` (Primary Key)
   * ```inst_name```
-  * ```year_started```
+  * ```year_founded```
 
 * **Jobs:** Represents job listings posted by companies. Each job is associated with one company. Attributes include:
   * ```job_id``` (Primary Key)
@@ -47,4 +47,38 @@
 
 ## Normalizing Database
 
+### Functional Dependencies
+
+  * ```user_id``` → {```username```, ```email```, ```major```, ```degree```}
+  * ```course_id``` → {```subject```, ```course_title```, ```level```, ```rating```}
+  * ```inst_id``` → {```inst_name```, ```year_started```}
+  * ```job_id``` → {```job_title```, ```qualification```, ```salary_min```, ```salary_max```, ```company_id```}
+  * ```company_id``` → {```company_name```, ```company_profile```, ```size```}
+
+For each entity table, the primary key is the only candidate key, and all non-key attributes are fully functionally dependent on the primary key with no transitive dependencies. Therefore, all entity tables satisfy BCNF.
+
+For the relationship tables (Enrollments, Interested_Jobs, Skills), each table has a composite primary key consisting of foreign keys from the participating entities. Since these tables contain only key attributes (or attributes that are part of functional dependencies where the determinant is the entire candidate key), they also satisfy BCNF.
+
+Therefore, the entire database schema is in BCNF.
+
 ## Converting UML Diagram to Relational Schema
+
+  * **Users** (```user_id```: INT [PK], ```username```: VARCHAR(50), ```email```: VARCHAR(100), ```major```: VARCHAR(100), ```degree```: VARCHAR(50))
+
+  * **Courses** (```course_id```: INT [PK], ```subject```: VARCHAR(100), ```course_title```: VARCHAR(200), ```level```: VARCHAR(50), ```rating```: DECIMAL(3,2), ```inst_id```:INT [FK to Institutions.inst_id])
+
+  * **Institutions** (```inst_id```: INT [PK], ```inst_name```: VARCHAR(200), ```year_founded```: INT)
+
+  * **Jobs** (```job_id```: INT [PK], ```job_title```: VARCHAR(200), ```qualification```: VARCHAR(200), ```salary_min```: DECIMAL(10,2), ```salary_max```: DECIMAL(10,2), ```company_id```: INT [FK to Companies.company_id])
+
+  * **Companies** (```company_id```: INT [PK], ```company_name```: VARCHAR(200), ```company_profile```: TEXT, ```size```: VARCHAR(50))
+
+  * **Enrollments** (```user_id```: INT [PK] [FK to ```Users.user_id```], ```course_id```: INT [PK] [FK to ```Courses.course_id```])
+
+  * **Interested_Jobs** (```user_id```: INT [PK] [FK to ```Users.user_id```], ```job_id```: INT [PK] [FK to ```Jobs.job_id```])
+
+  * **Offered Courses** (```inst_id```: INT [PK] [FK to ```Institutions.inst_id```], ```course_id```: INT [PK] [FK to ```Courses.course_id]```)
+
+  * **Job Lists** (```company_id```: INT [PK] [FK to ```Companies.company_id```], ```job_id```: INT [PK] [FK to ```Jobs.job_id```])
+
+  * **Skills** (```course_id```: INT [PK] [FK to ```Courses.course_id```], ```job_id```: INT [PK] [FK to ```Jobs.job_id```], ```skill_name```: VARCHAR(100))
