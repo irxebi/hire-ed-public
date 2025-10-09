@@ -1,7 +1,7 @@
 # UML Diagram & Relational Schema
 
 ## UML Diagram
-(Insert later)
+<img width="5089" height="2264" alt="image" src="https://github.com/user-attachments/assets/5d1097b5-7fd2-4a46-85f5-f82219743edb" />
 
 ## Explaining Assumptions
 
