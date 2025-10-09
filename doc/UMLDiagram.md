@@ -63,15 +63,15 @@ Therefore, the entire database schema is in BCNF.
 
 ## Converting UML Diagram to Relational Schema
 
-  * **Users** (```user_id```: INT [PK], ```username```: VARCHAR(50), ```email```: VARCHAR(100), ```major```: VARCHAR(100), ```degree```: VARCHAR(50))
+  * **Users** (```user_id```: INT [PK], ```username```: VARCHAR(255), ```email```: VARCHAR(255), ```major```: VARCHAR(255), ```degree```: VARCHAR(255))
 
-  * **Courses** (```course_id```: INT [PK], ```subject```: VARCHAR(100), ```course_title```: VARCHAR(200), ```level```: VARCHAR(50), ```rating```: DECIMAL(3,2), ```inst_id```:INT [FK to Institutions.inst_id])
+  * **Courses** (```course_id```: INT [PK], ```subject```: VARCHAR(255), ```course_title```: VARCHAR(255), ```level```: VARCHAR(255), ```rating```: DECIMAL(3,2), ```inst_id```:INT [FK to Institutions.inst_id])
 
-  * **Institutions** (```inst_id```: INT [PK], ```inst_name```: VARCHAR(200), ```year_founded```: INT)
+  * **Institutions** (```inst_id```: INT [PK], ```inst_name```: VARCHAR(255), ```year_founded```: INT)
 
-  * **Jobs** (```job_id```: INT [PK], ```job_title```: VARCHAR(200), ```qualification```: VARCHAR(200), ```salary_min```: DECIMAL(10,2), ```salary_max```: DECIMAL(10,2), ```company_id```: INT [FK to Companies.company_id])
+  * **Jobs** (```job_id```: INT [PK], ```job_title```: VARCHAR(255), ```qualification```: VARCHAR(255), ```salary_min```: DECIMAL(10,2), ```salary_max```: DECIMAL(10,2), ```company_id```: INT [FK to ```Companies.company_id```])
 
-  * **Companies** (```company_id```: INT [PK], ```company_name```: VARCHAR(200), ```company_profile```: TEXT, ```size```: VARCHAR(50))
+  * **Companies** (```company_id```: INT [PK], ```company_name```: VARCHAR(255), ```company_profile```: TEXT, ```size```: VARCHAR(255))
 
   * **Enrollments** (```user_id```: INT [PK] [FK to ```Users.user_id```], ```course_id```: INT [PK] [FK to ```Courses.course_id```])
 
@@ -81,4 +81,4 @@ Therefore, the entire database schema is in BCNF.
 
   * **Job Lists** (```company_id```: INT [PK] [FK to ```Companies.company_id```], ```job_id```: INT [PK] [FK to ```Jobs.job_id```])
 
-  * **Skills** (```course_id```: INT [PK] [FK to ```Courses.course_id```], ```job_id```: INT [PK] [FK to ```Jobs.job_id```], ```skill_name```: VARCHAR(100))
+  * **Skills** (```course_id```: INT [PK] [FK to ```Courses.course_id```], ```job_id```: INT [PK] [FK to ```Jobs.job_id```], ```skill_name```: VARCHAR(255))
