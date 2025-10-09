@@ -57,7 +57,7 @@
 
 For each entity table, the primary key is the only candidate key, and all non-key attributes are fully functionally dependent on the primary key with no transitive dependencies. Therefore, all entity tables satisfy BCNF.
 
-For the relationship tables, each table has a composite primary key consisting of foreign keys from the participating entities. Since these tables contain only key attributes (or attributes that are part of functional dependencies where the determinant is the entire candidate key), they also satisfy BCNF.
+For the relationship table, each table has a composite primary key consisting of foreign keys from the participating entities. Since these tables contain only key attributes (or attributes that are part of functional dependencies where the determinant is the entire candidate key), they also satisfy BCNF.
 
 Therefore, the entire database schema is in BCNF.
 
