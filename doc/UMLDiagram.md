@@ -65,7 +65,7 @@ Therefore, the entire database schema is in BCNF.
 
   * **Users** (```user_id```: INT [PK], ```username```: VARCHAR(255), ```email```: VARCHAR(255), ```major```: VARCHAR(255), ```degree```: VARCHAR(255))
 
-  * **Courses** (```course_id```: INT [PK], ```subject```: VARCHAR(255), ```course_title```: VARCHAR(255), ```level```: VARCHAR(255), ```rating```: DECIMAL(3,2), ```inst_id```:INT [FK to Institutions.inst_id])
+  * **Courses** (```course_id```: INT [PK], ```subject```: VARCHAR(255), ```course_title```: VARCHAR(255), ```level```: VARCHAR(255), ```rating```: DECIMAL(3,2), ```inst_id```:INT [FK to ```Institutions.inst_id```])
 
   * **Institutions** (```inst_id```: INT [PK], ```inst_name```: VARCHAR(255), ```year_founded```: INT)
 
