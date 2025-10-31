@@ -241,7 +241,7 @@ LIMIT 15;
 
 ### Advanced Query 1
 
-**```EXPLAIN ANALYZE``` Before Indexing**
+**Output of ```EXPLAIN ANALYZE``` Before Indexing**
 
 (Paste the output here.)
 
@@ -260,7 +260,7 @@ We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the co
 
 ### Advanced Query 2
 
-**```EXPLAIN ANALYZE``` Before Indexing**
+**Output of ```EXPLAIN ANALYZE``` Before Indexing**
 
 (Paste the output here.)
 
@@ -279,7 +279,7 @@ We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the co
 
 ### Advanced Query 3
 
-**```EXPLAIN ANALYZE``` Before Indexing**
+**Output of ```EXPLAIN ANALYZE``` Before Indexing**
 
 (Paste the output here.)
 
@@ -298,7 +298,7 @@ We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the co
 
 ### Advanced Query 4
 
-**```EXPLAIN ANALYZE``` Before Indexing**
+**Output of ```EXPLAIN ANALYZE``` Before Indexing**
 
 (Paste the output here.)
 
