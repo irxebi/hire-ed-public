@@ -114,7 +114,10 @@ CREATE TABLE UsersJobs (
 
 **Goal:** Recommend courses for a target job (“Supply Chain Manager”) based on the most in-demand skills.
 
-**Concepts:** ```JOIN```, Aggregation via ```GROUP BY```, ```SUBQUERY```
+**Concepts** 
+* Join multiple relations
+* Aggregation via ```GROUP BY```
+* Subqueries that cannot be easily replaced by a join
 
 ```sql
 SELECT c.course_id, c.course_title, COUNT(s.skill_name) AS matched_skills
@@ -145,7 +148,9 @@ There are only 5 courses in the database that match the skills required for the 
 
 **Goal:** For a given user, identify which jobs best match their learned skills.
 
-**Concepts:** ```JOIN```, Aggregation via ```GROUP BY```
+**Concepts** 
+* Join multiple relations
+* Aggregation via ```GROUP BY```
 
 ```sql
 SELECT
@@ -172,64 +177,63 @@ LIMIT 15;
 
 ### Advanced Query 3
 
-**Purpose:** Find companies and institutions relevant to the user’s skills.
+**Purpose:** Suggest entities (companies or institutions) relevant to a user’s skills.
 
-**Concepts:** ```A```, ```B```
-
-```sql
-
-```
-
-**Results**
-
-(Explain if < 15 outputs here.)
-
-(Paste the screenshot here.)
-
-### Advanced Query 4
-
-**Purpose:** Suggest new courses to fill the user’s skill gaps for a target job.
-
-**Concepts:** ```A```, ```B```
+**Concepts:** 
+* Join multiple relations
+* ```SET``` Operators
+* Aggregation via ```GROUP BY```
 
 ```sql
--- Step 1: Identify the skills required for the job
-WITH job_skills AS (
-   SELECT DISTINCT s.skill_name
-   FROM Skills s
-   JOIN Jobs j ON s.job_id = j.job_id
-   WHERE LOWER(j.job_title) LIKE LOWER('%Supply Chain Manager%')
-),
+-- Companies with jobs matching user's skills
+SELECT comp.company_name AS entity_name, 'Company' AS entity_type, COUNT(DISTINCT j.job_id) AS relevance_score
+FROM Users u
+JOIN UsersCourses uc ON u.user_id = uc.user_id
+JOIN Skills s ON uc.course_id = s.course_id
+JOIN Jobs j ON s.job_id = j.job_id
+JOIN Companies comp ON j.company_id = comp.company_id
+WHERE u.user_id = 101
+GROUP BY comp.company_name
 
+UNION
 
--- Step 2: Identify the skills the user already has
-user_skills AS (
-   SELECT DISTINCT s.skill_name
-   FROM Skills s
-   JOIN UsersCourses uc ON s.course_id = uc.course_id
-   WHERE uc.user_id = 630
-)
+-- Institutions offering courses matching user's skills
+SELECT inst.inst_name AS entity_name, 'Institution' AS entity_type, COUNT(DISTINCT c.course_id) AS relevance_score
+FROM Users u
+JOIN UsersCourses uc ON u.user_id = uc.user_id
+JOIN Skills s ON uc.course_id = s.course_id
+JOIN Courses c ON s.course_id = c.course_id
+JOIN Institutions inst ON c.inst_id = inst.inst_id
+WHERE u.user_id = 101
+GROUP BY inst.inst_name
 
-
--- Step 3: Find courses teaching missing skills and count how many each covers
-SELECT
-   c.course_id,
-   c.course_title,
-   c.subject,
-   COUNT(DISTINCT s.skill_name) AS missing_skills_covered
-FROM Courses c
-JOIN Skills s ON c.course_id = s.course_id
-JOIN job_skills js ON s.skill_name = js.skill_name
-LEFT JOIN user_skills us ON s.skill_name = us.skill_name
-WHERE us.skill_name IS NULL  -- only skills user doesn't have
-GROUP BY c.course_id, c.course_title, c.subject
-ORDER BY missing_skills_covered DESC, c.subject, c.course_title
+ORDER BY relevance_score DESC
 LIMIT 15;
 ```
 
 **Results**
 
-(Explain if < 15 outputs here.)
+(Paste the screenshot here.)
+
+### Advanced Query 4
+
+**Purpose:** Identify most engaged users based on completed courses.
+
+**Concepts**
+* Join multiple relations
+* Aggregation via ```GROUP BY```
+
+```sql
+SELECT u.user_id, u.user_name, COUNT(uc.course_id) AS courses_completed
+FROM Users u
+JOIN UsersCourses uc ON u.user_id = uc.user_id
+WHERE uc.status = 'completed'
+GROUP BY u.user_id, u.user_name
+ORDER BY courses_completed DESC
+LIMIT 15;
+```
+
+**Results**
 
 (Paste the screenshot here.)
 
