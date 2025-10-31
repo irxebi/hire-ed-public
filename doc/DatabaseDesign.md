@@ -262,7 +262,8 @@ We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the co
 
 **Output of ```EXPLAIN ANALYZE``` Before Indexing**
 
-(Paste the output here.)
+<img width="1422" height="543" alt="Screenshot 2025-10-31 at 6 51 29 PM" src="https://github.com/user-attachments/assets/ee8afbad-bca9-45b5-b29b-25e97ff73933" />
+
 
 **Indexing Experiments**
 
