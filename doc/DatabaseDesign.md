@@ -262,21 +262,23 @@ We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the co
 
 **Output of ```EXPLAIN ANALYZE``` Before Indexing**
 
-<img width="1422" height="543" alt="Screenshot 2025-10-31 at 6 51 29 PM" src="https://github.com/user-attachments/assets/ee8afbad-bca9-45b5-b29b-25e97ff73933" />
+<img width="1165" height="365" alt="Screenshot 2025-10-31 at 7 00 38 PM" src="https://github.com/user-attachments/assets/ed9c1e75-5c1f-4f46-b3a5-86138faa754b" />
+
+Cost = 73448
 
 
 **Indexing Experiments**
 
-| Index Attempt | Columns Indexed       | EXPLAIN ANALYZE Cost | Observations                |
-|---------------|--------------------|--------------------|----------------------------------|
-| 1             | ...                | ...                | ...                              |
-| 2             | ...                | ...                | ...                              |
-| 3             | ...                | ...                | ...                              |
-| 4             | ...                | ...                | ...                              |  
+| Index Attempt | Columns Indexed                     | EXPLAIN ANALYZE Cost | Observations                  |
+|---------------|-------------------------------------|----------------------|-------------------------------|
+| 1             | Skills(job_id)                      | 79568                | higher than the default index |
+| 2             | UsersCourses(user_id, course_id)    | 66936                | lower than the default index  |
+| 3             | Jobs(job_id, job_title, company_id) | 86365                | higher than the default index |
 
 **Final Index Design**
 
-We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the cost from [...] to [...].
+We decided to index ```user_id``` and ```course_id``` in the UsersCourses table because this part of the query is directly affected by the WHERE u.user_id = 630 filter and the subsequent join on course_id.
+This composite index allows MySQL to efficiently retrieve all course IDs associated with that specific user in a single index scan, rather than performing repeated lookups. As a result, the query cost dropped from 73,448 (default) to 66,936, showing a clear improvement in performance for the most selective part of the query.
 
 ### Advanced Query 3
 
