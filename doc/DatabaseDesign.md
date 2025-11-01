@@ -278,22 +278,21 @@ This composite index allows MySQL to efficiently retrieve all course IDs associa
 
 ### Advanced Query 3
 
-**Output of ```EXPLAIN ANALYZE``` Before Indexing**
+**Output of ```EXPLAIN ANALYZE``` Before Indexing** Cost = 15071
 
-(Paste the output here.)
+<img width="1151" height="513" alt="Screenshot 2025-10-31 at 9 13 41 PM" src="https://github.com/user-attachments/assets/e7586314-4c76-4e86-8f61-cae92ed9ddfc" />
 
 **Indexing Experiments**
 
-| Index Attempt | Columns Indexed       | EXPLAIN ANALYZE Cost | Observations                |
-|---------------|--------------------|--------------------|----------------------------------|
-| 1             | ...                | ...                | ...                              |
-| 2             | ...                | ...                | ...                              |
-| 3             | ...                | ...                | ...                              |
-| 4             | ...                | ...                | ...                              |  
+| Index Attempt | Columns Indexed                  | EXPLAIN ANALYZE Cost | Observations                 |
+|---------------|----------------------------------|----------------------|------------------------------|
+| 1             | UsersCourses(user_id, course_id) | 13957                | lower than the default index |
+| 2             | Skills(job_id, course_id)        | 13807                | lower than the default index |
+| 3             | Jobs(company_id)                 | 14770                | lower than the default index |
 
 **Final Index Design**
 
-We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the cost from [...] to [...].
+We decided to index ```job_id``` and ```course_id``` because these attributes are central to the join operations that connect users’ courses to related jobs and institutions. By indexing these columns, MySQL can more efficiently locate matching skills across both parts of the UNION query. This reduced the query cost from 15071 (default) to 13807, making it the most effective indexing strategy among those tested.
 
 ### Advanced Query 4
 
