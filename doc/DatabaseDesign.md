@@ -241,22 +241,21 @@ LIMIT 15;
 
 ### Advanced Query 1
 
-**Output of ```EXPLAIN ANALYZE``` Before Indexing**
+**Output of ```EXPLAIN ANALYZE``` Before Indexing** Cost = 115871
 
-(Paste the output here.)
+<img width="1163" height="361" alt="Screenshot 2025-10-31 at 8 05 57 PM" src="https://github.com/user-attachments/assets/87a7cfe1-91aa-4c6f-a1be-548cc38c0b09" />
 
 **Indexing Experiments**
 
-| Index Attempt | Columns Indexed       | EXPLAIN ANALYZE Cost | Observations                |
-|---------------|--------------------|--------------------|----------------------------------|
-| 1             | ...                | ...                | ...                              |
-| 2             | ...                | ...                | ...                              |
-| 3             | ...                | ...                | ...                              |
-| 4             | ...                | ...                | ...                              |  
+| Index Attempt | Columns Indexed             | EXPLAIN ANALYZE Cost | Observations                  |
+|---------------|-----------------------------|----------------------|-------------------------------|
+| 1             | Skills(course_id)           | 117580               | higher than the default index |
+| 2             | Skills(job_id, skill_name)  | 116690               | higher than the default index |
+| 3             | Jobs(job_title)             | 117580               | higher than the default index |
 
 **Final Index Design**
 
-We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the cost from [...] to [...].
+We decided not to add additional indexes because indexing attributes like ```job_title``` and ```course_id``` increased the query cost rather than reducing it. The default indexing design (with a cost of 115871) already provided the most efficient execution plan compared to our index attempts, which increased the cost to 117580. This suggests that MySQL’s existing indexes and query optimizer were already selecting an efficient access path for this query.
 
 ### Advanced Query 2
 
@@ -275,7 +274,7 @@ We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the co
 **Final Index Design**
 
 We decided to index ```user_id``` and ```course_id``` in the UsersCourses table because this part of the query is directly affected by the WHERE u.user_id = 630 filter and the subsequent join on course_id.
-This composite index allows MySQL to efficiently retrieve all course IDs associated with that specific user in a single index scan, rather than performing repeated lookups. As a result, the query cost dropped from 73,448 (default) to 66,936, showing a clear improvement in performance for the most selective part of the query.
+This composite index allows MySQL to efficiently retrieve all course IDs associated with that specific user in a single index scan, rather than performing repeated lookups. As a result, the query cost dropped from 73448 (default) to 66936, showing a clear improvement in performance for the most selective part of the query.
 
 ### Advanced Query 3
 
