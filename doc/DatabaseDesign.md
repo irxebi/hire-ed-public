@@ -260,12 +260,9 @@ We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the co
 
 ### Advanced Query 2
 
-**Output of ```EXPLAIN ANALYZE``` Before Indexing**
+**Output of ```EXPLAIN ANALYZE``` Before Indexing:** Cost = 73448
 
 <img width="1165" height="365" alt="Screenshot 2025-10-31 at 7 00 38 PM" src="https://github.com/user-attachments/assets/ed9c1e75-5c1f-4f46-b3a5-86138faa754b" />
-
-Cost = 73448
-
 
 **Indexing Experiments**
 
