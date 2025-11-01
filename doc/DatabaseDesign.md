@@ -296,19 +296,18 @@ We decided to index ```job_id``` and ```course_id``` because these attributes ar
 
 ### Advanced Query 4
 
-**Output of ```EXPLAIN ANALYZE``` Before Indexing**
+**Output of ```EXPLAIN ANALYZE``` Before Indexing** Cost = 362
 
-(Paste the output here.)
+<img width="1163" height="137" alt="Screenshot 2025-10-31 at 9 35 06 PM" src="https://github.com/user-attachments/assets/e934d22b-e336-4c1a-a5b6-3f86739e79a8" />
 
 **Indexing Experiments**
 
-| Index Attempt | Columns Indexed       | EXPLAIN ANALYZE Cost | Observations                |
-|---------------|--------------------|--------------------|----------------------------------|
-| 1             | ...                | ...                | ...                              |
-| 2             | ...                | ...                | ...                              |
-| 3             | ...                | ...                | ...                              |
-| 4             | ...                | ...                | ...                              |  
+| Index Attempt | Columns Indexed               | EXPLAIN ANALYZE Cost | Observations                     |
+|---------------|-------------------------------|----------------------|----------------------------------|
+| 1             | UsersCourses(user_id)         | 169                  | lower than the default index     |
+| 2             | UsersCourses(status)          | 136                  | lower than the default index     |
+| 3             | UsersCourses(user_id, status) | 169                  | lower than the default index     |
 
 **Final Index Design**
 
-We decided to index ```attr_1``` and ```attr_2``` because [...], reducing the cost from [...] to [...].
+We decided to index ```status``` and ```UsersCourses``` because the query filters specifically on uc.status = 'completed'. This index allows MySQL to quickly retrieve only the relevant subset of completed courses before performing joins or grouping, significantly reducing the number of rows scanned. As a result, the query cost decreased from 362 (default) to 136, making it the most efficient indexing strategy among those tested.
