@@ -142,7 +142,7 @@ LIMIT 15;
 
 There are only 5 courses in the database that match the skills required for the “Supply Chain Manager” job.
 
-(Paste the screenshot here.)
+<img width="2048" height="328" alt="image" src="https://github.com/user-attachments/assets/1985bf7b-0255-4568-b075-34fc32e30caf" />
 
 ### Advanced Query 2
 
@@ -173,7 +173,7 @@ LIMIT 15;
 
 **Results**
 
-(Paste the screenshot here.)
+<img width="2048" height="863" alt="image" src="https://github.com/user-attachments/assets/94da93a7-9cef-484a-967b-d720ac83a609" />
 
 ### Advanced Query 3
 
@@ -213,7 +213,7 @@ LIMIT 15;
 
 **Results**
 
-(Paste the screenshot here.)
+<img width="2048" height="863" alt="image" src="https://github.com/user-attachments/assets/26629d36-4f60-4497-9075-626570f2ce68" />
 
 ### Advanced Query 4
 
@@ -235,7 +235,7 @@ LIMIT 15;
 
 **Results**
 
-(Paste the screenshot here.)
+<img width="2048" height="863" alt="image" src="https://github.com/user-attachments/assets/bbbbec69-e033-48e9-adb7-98b104a12937" />
 
 ## Indexing
 
