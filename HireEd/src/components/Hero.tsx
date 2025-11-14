@@ -1,13 +1,53 @@
 import { Button } from "@/components/ui/button";
-import { GraduationCap, Briefcase, ArrowRight } from "lucide-react";
+import { GraduationCap, Briefcase, ArrowRight, User } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useState } from "react";
 
 interface HeroProps {
   onGetStarted: () => void;
 }
 
 export const Hero = ({ onGetStarted }: HeroProps) => {
+  const navigate = useNavigate();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    // Check if user is logged in
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsLoggedIn(!!session);
+    });
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsLoggedIn(!!session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-primary/5 to-background pt-20 pb-16">
+      <div className="absolute top-4 right-4">
+        {isLoggedIn ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/profile")}
+            className="gap-2"
+          >
+            <User className="w-4 h-4" />
+            Profile
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/auth")}
+          >
+            Sign In
+          </Button>
+        )}
+      </div>
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
