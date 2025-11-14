@@ -38,7 +38,7 @@ app.use(function(err, req, res, next) {
   res.render('error');
 });
 
-const userRouter = require("./routes/user");
+const userRouter = require("./routes/users");
 app.use("/users", userRouter);
 
 module.exports = app;
