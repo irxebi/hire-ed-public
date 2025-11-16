@@ -72,7 +72,8 @@ const Profile = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase
+      // Update Supabase profiles
+      const { error: supabaseError } = await supabase
         .from("profiles")
         .update({
           full_name: fullName,
@@ -82,18 +83,28 @@ const Profile = () => {
         })
         .eq("id", user.id);
 
-      if (error) {
-        toast({
-          title: "Error updating profile",
-          description: error.message,
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Success!",
-          description: "Your profile has been updated.",
-        });
+      if (supabaseError) throw supabaseError;
+
+      // Sync to MySQL database
+      const { error: mysqlError } = await supabase.functions.invoke('mysql-sync-user', {
+        body: {
+          userId: user.id,
+          email: user.email,
+          fullName,
+          major,
+          degree,
+        }
+      });
+
+      if (mysqlError) {
+        console.error('MySQL sync warning:', mysqlError);
+        // Don't block the success - profile is saved in Supabase
       }
+
+      toast({
+        title: "Success!",
+        description: "Your profile has been updated.",
+      });
     } catch (error: any) {
       toast({
         title: "Error",
