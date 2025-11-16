@@ -13,6 +13,8 @@ const Profile = () => {
   const [user, setUser] = useState<User | null>(null);
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
+  const [major, setMajor] = useState("");
+  const [degree, setDegree] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const navigate = useNavigate();
@@ -42,6 +44,8 @@ const Profile = () => {
       } else if (profile) {
         setFullName(profile.full_name || "");
         setBio(profile.bio || "");
+        setMajor(profile.major || "");
+        setDegree(profile.degree || "");
       }
 
       setLoadingProfile(false);
@@ -73,6 +77,8 @@ const Profile = () => {
         .update({
           full_name: fullName,
           bio: bio,
+          major: major,
+          degree: degree,
         })
         .eq("id", user.id);
 
@@ -160,6 +166,28 @@ const Profile = () => {
                   placeholder="Enter your full name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="major">Major</Label>
+                <Input
+                  id="major"
+                  type="text"
+                  placeholder="Enter your major"
+                  value={major}
+                  onChange={(e) => setMajor(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="degree">Degree</Label>
+                <Input
+                  id="degree"
+                  type="text"
+                  placeholder="Enter your degree (e.g., Bachelor's, Master's)"
+                  value={degree}
+                  onChange={(e) => setDegree(e.target.value)}
                 />
               </div>
 
