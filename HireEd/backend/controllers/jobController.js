@@ -1,0 +1,21 @@
+const db = require("../config/database");
+
+exports.getJobs = async (req, res) => {
+    try {
+        const pool = await db;
+        const { career } = req.query;
+        let query = "SELECT * FROM Jobs LIMIT 100";
+        const params = [];
+
+        if (career) {
+            query += " WHERE title LIKE ? ";
+            params.push(`%${career}%`);
+        }
+
+        const [rows] = await pool.query(query, params);
+        res.json(rows);
+    } catch (err) {
+        console.error("DB ERROR:", err);
+        res.status(500).send("Database Error");
+    }
+};
