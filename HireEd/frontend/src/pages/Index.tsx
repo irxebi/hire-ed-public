@@ -97,13 +97,27 @@ const Index = () => {
     }, 100);
   };
 
-  const handleCareerSearch = (career: string) => {
+  // const handleCareerSearch = async (career: string) => {
+  //   setSearchQuery(career);
+  //   const careerKey = career.toLowerCase();
+  //   const results = mockCourses[careerKey as keyof typeof mockCourses] || mockCourses["data scientist"];
+  //   setCourses(results);
+  //   setResultType("courses");
+  //   scrollToResults();
+  // };
+  const handleCareerSearch = async (career: string) => {
     setSearchQuery(career);
-    const careerKey = career.toLowerCase();
-    const results = mockCourses[careerKey as keyof typeof mockCourses] || mockCourses["data scientist"];
-    setCourses(results);
-    setResultType("courses");
-    scrollToResults();
+  
+    try {
+      const res = await fetch(`http://localhost:3000/jobs?career=${encodeURIComponent(career)}`);
+      const data = await res.json(); // <-- this is your real backend data
+  
+      setCourses(data);       // <-- use backend data
+      setResultType("courses");
+      scrollToResults();
+    } catch (err) {
+      console.error("Fetch error:", err);
+    }
   };
 
   const handleCourseSearch = (selectedCourses: string[]) => {

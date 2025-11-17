@@ -8,7 +8,7 @@ exports.getJobs = async (req, res) => {
         const params = [];
 
         if (career) {
-            query += " WHERE title LIKE ? ";
+            query += " WHERE job_title LIKE ? ";
             params.push(`%${career}%`);
         }
 
