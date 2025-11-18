@@ -108,6 +108,14 @@ CREATE TABLE UsersJobs (
 );
 ```
 
+### 3 Tables with >1000 Rows
+```sql
+SELECT COUNT(user_id) FROM Users;
+SELECT COUNT(course_id) FROM Courses;
+SELECT COUNT(job_id) FROM Jobs;
+```
+
+
 ## Advanced Queries
 
 ### Advanced Query 1
