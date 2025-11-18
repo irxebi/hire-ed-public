@@ -10,6 +10,8 @@ const app = express();
 const indexRouter = require("./routes/index");
 const userRouter = require("./routes/users");
 const jobRouter = require("./routes/jobs");
+const courseRouter = require("./routes/courses");
+
 
 // Dynamic CORS setup
 const corsOptions = {
@@ -37,5 +39,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/", indexRouter);
 app.use("/users", userRouter);
 app.use("/jobs", jobRouter);
+app.use("/courses", courseRouter);
 
 module.exports = app;

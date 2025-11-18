@@ -105,27 +105,57 @@ const Index = () => {
   //   setResultType("courses");
   //   scrollToResults();
   // };
-  const handleCareerSearch = async (career: string) => {
-    setSearchQuery(career);
-  
-    try {
-      const res = await fetch(`http://localhost:3000/jobs?career=${encodeURIComponent(career)}`);
-      const data = await res.json(); // <-- this is your real backend data
-  
-      setCourses(data);       // <-- use backend data
-      setResultType("courses");
-      scrollToResults();
-    } catch (err) {
-      console.error("Fetch error:", err);
-    }
-  };
 
-  const handleCourseSearch = (selectedCourses: string[]) => {
-    setSearchQuery(selectedCourses.join(", "));
-    setCareers(mockCareers);
-    setResultType("careers");
+  const handleCareerSearch = async (career: string) => {
+  setSearchQuery(career);
+
+  try {
+    const res = await fetch(`http://localhost:3000/jobs?career=${encodeURIComponent(career)}`);
+    const data = await res.json();
+
+    // Map backend jobs to Career interface expected by ResultsSection
+    const mappedCareers = data.map((job: any) => ({
+      job_id: job.job_id,
+      job_title: job.job_title,
+      salary_min: job.salary_min,
+      salary_max: job.salary_max,
+      qualification: job.qualification,
+      company_id: job.company_id,
+    }));
+
+    setCareers(mappedCareers);
+    setResultType("careers"); // Show careers instead of courses
     scrollToResults();
-  };
+  } catch (err) {
+    console.error("Fetch error:", err);
+  }
+};
+
+  const handleCourseSearch = async (course: string[]) => {
+  setSearchQuery(course.join(", "));
+
+  try {
+    const res = await fetch(`http://localhost:3000/courses?course=${encodeURIComponent(course.join(","))}`);
+    const data = await res.json();
+
+    // Map backend courses to your Course interface
+    const mappedCourses = data.map((course: any) => ({
+      course_id: course.course_id,
+      subject: course.subject,
+      course_title: course.course_title,
+      rating: course.rating,
+      level: course.level,
+      institution_id: course.institution_id,
+    }));
+
+    setCourses(mappedCourses);
+    setResultType("courses"); // Show courses in ResultsSection
+    scrollToResults();
+  } catch (err) {
+    console.error("Fetch error:", err);
+  }
+};
+
 
   const handleGetStarted = () => {
     document.querySelector('[role="tablist"]')?.scrollIntoView({ behavior: "smooth" });
