@@ -115,6 +115,11 @@ SELECT COUNT(course_id) FROM Courses;
 SELECT COUNT(job_id) FROM Jobs;
 ```
 
+<img width="228" height="62" alt="Screenshot 2025-11-17 at 6 05 01 PM" src="https://github.com/user-attachments/assets/beb3aeec-29f5-46d0-962e-fcbde578fbba" />
+
+<img width="228" height="62" alt="Screenshot 2025-11-17 at 6 05 06 PM" src="https://github.com/user-attachments/assets/d87fe49b-63d9-4c44-a5a7-beb574e56e9b" />
+
+<img width="228" height="62" alt="Screenshot 2025-11-17 at 6 05 11 PM" src="https://github.com/user-attachments/assets/353d5991-1fdc-4db9-ac70-d89b2d32ded2" />
 
 ## Advanced Queries
 
