@@ -10,8 +10,9 @@ exports.getCourses = async (req, res) => {
         if (course) {
             query += " WHERE course_title LIKE ? ";
             params.push(`%${course}%`);
-            query += " LIMIT 100";
         }
+
+        query += " LIMIT 10";
 
         const [rows] = await pool.query(query, params);
         res.json(rows);

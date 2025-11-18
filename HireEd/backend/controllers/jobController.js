@@ -10,8 +10,9 @@ exports.getJobs = async (req, res) => {
         if (career) {
             query += " WHERE job_title LIKE ? ";
             params.push(`%${career}%`);
-            query += " LIMIT 100";
         }
+
+        query += " LIMIT 10";
 
         const [rows] = await pool.query(query, params);
         res.json(rows);

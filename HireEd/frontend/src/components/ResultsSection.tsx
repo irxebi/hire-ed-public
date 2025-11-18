@@ -38,7 +38,7 @@
 //               {type === "courses" ? "Recommended Courses" : "Matching Careers"}
 //             </h2>
 //             <p className="text-muted-foreground">
-//               {type === "courses" 
+//               {type === "courses"
 //                 ? `Top courses to prepare for: ${searchQuery}`
 //                 : `Careers matching your coursework`}
 //             </p>
@@ -116,7 +116,7 @@
 //                     <div className="mb-3">
 //                       <Progress value={career.matchPercentage} className="h-2" />
 //                     </div>
-                    
+
 //                     {career.matchedSkills && career.matchedSkills.length > 0 && (
 //                       <div>
 //                         <div className="flex items-center gap-2 mb-2">
@@ -132,7 +132,7 @@
 //                         </div>
 //                       </div>
 //                     )}
-                    
+
 //                     {career.missingSkills && career.missingSkills.length > 0 && (
 //                       <div>
 //                         <p className="text-sm font-medium mb-2 text-muted-foreground">
@@ -167,17 +167,17 @@ interface Course {
   course_id?: number;
   subject: string;
   course_title: string;
-  rating?: number;
-  level?: string;
+  rating: number;
+  level: string;
   inst_id?: number;
 }
 
 interface Career {
   job_id?: number;
   job_title: string;
-  qualification?: string;
-  salary_min?: number;
-  salary_max?: number;
+  qualification: string;
+  salary_min: number;
+  salary_max: number;
   company_id?: number;
 }
 
@@ -188,7 +188,63 @@ interface ResultsSectionProps {
   searchQuery: string;
 }
 
-export const ResultsSection = ({ type, courses, careers, searchQuery }: ResultsSectionProps) => {
+const ratingClass = (rating: number) => {
+  if (rating == null) return "";
+  if (rating < 4) return "text-red-500";
+  if (rating < 4.5) return "text-yellow-500";
+  return "text-green-500";
+};
+
+const levelClass = (level: string) => {
+  if (!level) return "";
+  switch (level) {
+    case "beginner":
+      return "bg-green-400 text-white hover:bg-green-500";
+    case "intermediate":
+      return "bg-teal-400 text-white hover:bg-teal-500";
+    case "mixed":
+      return "bg-blue-500 text-white hover:bg-blue-600";
+    case "advanced":
+      return "bg-red-400 text-white hover:bg-red-500";
+    default:
+      return "bg-gray-200 text-black hover:bg-gray-300";
+  }
+};
+
+const qualificationJob = (qualification: string) => {
+  if (!qualification) return "";
+  switch (qualification) {
+    case "BA":
+      return "bg-pink-300 text-white hover:bg-green-400";
+    case "B.Com":
+      return "bg-purple-300 text-white hover:bg-green-400";
+    case "M.Com":
+      return "bg-purple-400 text-white hover:bg-green-500";
+    case "BBA":
+      return "bg-green-300 text-white hover:bg-green-400";
+    case "MBA":
+      return "bg-green-400 text-white hover:bg-green-500";
+    case "B.Tech":
+      return "bg-teal-300 text-white hover:bg-teal-400";
+    case "M.Tech":
+      return "bg-teal-400 text-white hover:bg-teal-500";
+    case "BCA":
+      return "bg-blue-400 text-white hover:bg-blue-500";
+    case "MCA":
+      return "bg-blue-500 text-white hover:bg-blue-600";
+    case "PhD":
+      return "bg-red-400 text-white hover:bg-red-500";
+    default:
+      return "bg-gray-200 text-black hover:bg-gray-300";
+  }
+};
+
+export const ResultsSection = ({
+  type,
+  courses,
+  careers,
+  searchQuery,
+}: ResultsSectionProps) => {
   if (!type) return null;
 
   return (
@@ -200,7 +256,7 @@ export const ResultsSection = ({ type, courses, careers, searchQuery }: ResultsS
               {type === "courses" ? "Recommended Courses" : "Matching Careers"}
             </h2>
             <p className="text-muted-foreground">
-              {type === "courses" 
+              {type === "courses"
                 ? `Top courses to prepare for: ${searchQuery}`
                 : `Careers matching your coursework`}
             </p>
@@ -209,7 +265,10 @@ export const ResultsSection = ({ type, courses, careers, searchQuery }: ResultsS
           {type === "courses" && courses && (
             <div className="space-y-4">
               {courses.map((course, index) => (
-                <Card key={course.course_id || index} className="hover:shadow-lg transition-shadow">
+                <Card
+                  key={course.course_id || index}
+                  className="hover:shadow-lg transition-shadow"
+                >
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -219,15 +278,23 @@ export const ResultsSection = ({ type, courses, careers, searchQuery }: ResultsS
                             {course.subject}
                           </span>
                         </div>
-                        <CardTitle className="text-xl">{course.course_title}</CardTitle>
+                        <CardTitle className="text-xl">
+                          {course.course_title}
+                        </CardTitle>
                       </div>
                       <div className="text-right">
                         {course.rating && (
                           <>
-                            <div className="text-2xl font-bold text-success">
-                              {course.rating}/5
+                            <div
+                              className={`text-2xl font-bold ${ratingClass(
+                                course.rating
+                              )} w-9 text-center inline-block`}
+                            >
+                              {course.rating}
                             </div>
-                            <div className="text-xs text-muted-foreground">Rating</div>
+                            <div className="text-xs text-muted-foreground">
+                              Rating
+                            </div>
                           </>
                         )}
                       </div>
@@ -236,7 +303,10 @@ export const ResultsSection = ({ type, courses, careers, searchQuery }: ResultsS
                   <CardContent>
                     {course.level && (
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary">{course.level}</Badge>
+                        <Badge className={levelClass(course.level)}>
+                          {" "}
+                          {course.level}
+                        </Badge>
                       </div>
                     )}
                   </CardContent>
@@ -248,7 +318,10 @@ export const ResultsSection = ({ type, courses, careers, searchQuery }: ResultsS
           {type === "careers" && careers && (
             <div className="space-y-4">
               {careers.map((career, index) => (
-                <Card key={career.job_id || index} className="hover:shadow-lg transition-shadow">
+                <Card
+                  key={career.job_id || index}
+                  className="hover:shadow-lg transition-shadow"
+                >
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -258,16 +331,19 @@ export const ResultsSection = ({ type, courses, careers, searchQuery }: ResultsS
                             Career Opportunity
                           </span>
                         </div>
-                        <CardTitle className="text-xl">{career.job_title}</CardTitle>
+                        <CardTitle className="text-xl">
+                          {career.job_title}
+                        </CardTitle>
                       </div>
                       <div className="text-right">
                         {career.salary_min && career.salary_max && (
                           <>
-                            <div className="text-2xl font-bold text-success">
-                              ${career.salary_min.toLocaleString()}
+                            <div className="text-xl font-bold text-teal-500">
+                              ${career.salary_min.toLocaleString()} - $
+                              {career.salary_max.toLocaleString()}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              - ${career.salary_max.toLocaleString()}
+                              Salary Range
                             </div>
                           </>
                         )}
@@ -277,8 +353,15 @@ export const ResultsSection = ({ type, courses, careers, searchQuery }: ResultsS
                   <CardContent className="space-y-4">
                     {career.qualification && (
                       <div>
-                        <p className="text-sm font-medium mb-2">Required Qualification:</p>
-                        <Badge variant="secondary">{career.qualification}</Badge>
+                        <p className="text-sm font-medium mb-2">
+                          Required Qualification:
+                        </p>
+                        <Badge
+                          className={qualificationJob(career.qualification)}
+                        >
+                          {" "}
+                          {career.qualification}
+                        </Badge>
                       </div>
                     )}
                   </CardContent>
