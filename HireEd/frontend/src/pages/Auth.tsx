@@ -39,26 +39,54 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+      const res = await fetch(`http://localhost:3000/users?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`);
+      if (!res.ok) throw new Error(await res.text());
 
-      if (error) {
+      const users = await res.json();
+      if (!Array.isArray(users) || users.length === 0) {
         toast({
-          title: "Error signing in",
-          description: error.message,
-          variant: "destructive",
+          title: "Sign in failed",
+          description: "User not found",
+          variant: "destructive"
         });
-      } else {
-        toast({
-          title: "Success!",
-          description: "You have been signed in successfully.",
-        });
+        return;
       }
+
+      const gcpUser = users.find((u) => u.email === email);
+      const fullName = gcpUser.user_name;
+
+      // create a user to supabase to log into session if user exists only in GCP
+      const supabaseLogin = async() => {
+        const { error, data } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (!error) return data;
+        
+        const { error: signUpErr } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName } },
+        });
+        if (signUpErr && !String(signUpErr.message || "").toLowerCase().includes("already")) {
+          throw signUpErr;
+        }
+        const { error: signInErr, data: signInData } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInErr) throw signInErr;
+        return signInData;
+      };
+
+      await supabaseLogin();
+
+      toast({
+        title: "Success!",
+        description: "You have been signed in successfully.",
+      });
+      
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: "Error signing in",
         description: error.message,
         variant: "destructive",
       });
@@ -67,39 +95,62 @@ const Auth = () => {
     }
   };
 
+
+  const createBackendUser = async () => {
+    const res = await fetch("http://localhost:3000/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_name: fullName,
+        email,
+        major: null,
+        degree: null,
+        password,
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(await res.text() || "Error signing up");
+    } 
+  };
+
+  const deleteBackendUser = async (email) => {
+    await fetch("http://localhost:3000//users", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).catch((err) => console.error("Delete failed:", err));
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
+      await createBackendUser();
+
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/`,
-          data: {
-            full_name: fullName,
-          },
-        },
+        options: { emailRedirectTo: `${window.location.origin}/`, data: { full_name: fullName } },
       });
 
       if (error) {
+        if (email) await deleteBackendUser(email);
         toast({
           title: "Error signing up",
-          description: error.message,
+          description: error.message + "; Double check your password is at least 6 characters and contains at least one numerical value.",
           variant: "destructive",
         });
-      } else {
-        toast({
-          title: "Success!",
-          description: "Your account has been created. You can now sign in.",
-        });
-      }
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
+        return;
+      } 
+
+      toast({ title: "Success!", description: "Your account has been created. You can now sign in." });
+      
+    } catch (err: any) {
+      toast({ 
+        title: "Error signing up", 
+        description: err.message, 
+        variant: "destructive" 
       });
     } finally {
       setLoading(false);
