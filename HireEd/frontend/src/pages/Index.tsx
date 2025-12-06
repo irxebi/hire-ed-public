@@ -1,57 +1,25 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Hero } from "@/components/Hero";
 import { SearchSection } from "@/components/SearchSection";
 import { ResultsSection } from "@/components/ResultsSection";
+import { useSavedCourses } from "@/hooks/useSavedCourses";
 
-// Mock data - will be replaced with real database queries
-const mockCourses = {
-  "data scientist": [
-    {
-      id: "2",
-      name: "Database Systems",
-      code: "CS 4400",
-      matchPercentage: 88,
-      skills: ["SQL", "Database Design", "Data Modeling", "Query Optimization"],
-    },
-    {
-      id: "3",
-      name: "Data Visualization",
-      code: "CS 4460",
-      matchPercentage: 85,
-      skills: ["Data Visualization", "Python", "Tableau", "D3.js"],
-    }
-  ]
-};
-
-const mockCareers = [
-  {
-    id: "1",
-    title: "Data Analyst",
-    matchPercentage: 78,
-    matchedSkills: ["Python", "SQL", "Statistics", "Data Visualization"],
-    missingSkills: [
-      "Business Intelligence Tools",
-      "Excel Advanced",
-      "A/B Testing",
-    ],
-  },
-  {
-    id: "2",
-    title: "Software Developer",
-    matchPercentage: 72,
-    matchedSkills: ["Programming", "Algorithms", "Database Design"],
-    missingSkills: ["Web Development", "API Design", "Cloud Computing"],
-  }
-];
+interface User {
+  id: string;
+  email: string;
+  full_name?: string;
+}
 
 const Index = () => {
-  const [resultType, setResultType] = useState<"courses" | "careers" | null>(
-    null
-  );
+  const [resultType, setResultType] = useState<"courses" | "careers" | null>(null);
   const [courses, setCourses] = useState<any[]>([]);
   const [careers, setCareers] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [user, setUser] = useState<User | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+
+  // Fetch saved courses only when user is available
+  const { savedCourseIds, saveCourse, removeCourse } = useSavedCourses(user?.id);
 
   const scrollToResults = () => {
     setTimeout(() => {
@@ -62,7 +30,23 @@ const Index = () => {
     }, 100);
   };
 
-  // User enters a job → show courses
+  // Load the current user from your GCP backend
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(`http://localhost:3000/user/current`, {
+          credentials: "include", // if your API uses cookies/session
+        });
+        const data = await res.json();
+        if (data?.user) setUser(data.user);
+      } catch (err) {
+        console.error("Error fetching user:", err);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
   const handleCareerSearch = async (career: string) => {
     setSearchQuery(career);
 
@@ -70,7 +54,6 @@ const Index = () => {
       const res = await fetch(`http://localhost:3000/courses?course=${encodeURIComponent(career)}`);
       const data = await res.json();
 
-      // Map backend course objects
       const mappedCourses = data.map((course: any) => ({
         course_id: course.course_id,
         subject: course.subject,
@@ -88,7 +71,6 @@ const Index = () => {
     }
   };
 
-  // User enters courses → show jobs
   const handleCourseSearch = async (selectedCourses: string[]) => {
     setSearchQuery(selectedCourses.join(", "));
 
@@ -96,7 +78,6 @@ const Index = () => {
       const res = await fetch(`http://localhost:3000/jobs?career=${encodeURIComponent(selectedCourses.join(","))}`);
       const data = await res.json();
 
-      // Map backend job objects
       const mappedCareers = data.map((job: any) => ({
         job_id: job.job_id,
         job_title: job.job_title,
@@ -115,9 +96,7 @@ const Index = () => {
   };
 
   const handleGetStarted = () => {
-    document
-      .querySelector('[role="tablist"]')
-      ?.scrollIntoView({ behavior: "smooth" });
+    document.querySelector('[role="tablist"]')?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -133,6 +112,9 @@ const Index = () => {
           courses={courses}
           careers={careers}
           searchQuery={searchQuery}
+          savedCourseIds={savedCourseIds}
+          onSaveCourse={saveCourse}
+          onRemoveCourse={removeCourse}
         />
       </div>
     </div>
