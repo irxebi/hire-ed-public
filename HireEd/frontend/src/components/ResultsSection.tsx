@@ -198,13 +198,13 @@ const ratingClass = (rating: number) => {
 const levelClass = (level: string) => {
   if (!level) return "";
   switch (level) {
-    case "beginner":
+    case "Beginner":
       return "bg-green-400 text-white hover:bg-green-500";
-    case "intermediate":
+    case "Intermediate":
       return "bg-teal-400 text-white hover:bg-teal-500";
-    case "mixed":
+    case "Mixed":
       return "bg-blue-500 text-white hover:bg-blue-600";
-    case "advanced":
+    case "Advanced":
       return "bg-red-400 text-white hover:bg-red-500";
     default:
       return "bg-gray-200 text-black hover:bg-gray-300";
