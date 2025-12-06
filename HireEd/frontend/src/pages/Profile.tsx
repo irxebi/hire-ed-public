@@ -8,6 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { User } from "@supabase/supabase-js";
+import { useSavedCourses } from "@/hooks/useSavedCourses";
+import { SavedCoursesSection } from "@/components/SavedCoursesSection";
 
 const Profile = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -20,8 +22,9 @@ const Profile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const { savedCourses, loading: loadingSavedCourses, removeCourse, completeCourse, refreshSavedCourses } = useSavedCourses(user?.id);
+
   useEffect(() => {
-    // Check authentication and load profile
     const loadUserData = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       
@@ -32,7 +35,6 @@ const Profile = () => {
 
       setUser(session.user);
 
-      // Load profile data
       const { data: profile, error } = await supabase
         .from("profiles")
         .select("*")
@@ -53,7 +55,6 @@ const Profile = () => {
 
     loadUserData();
 
-    // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!session) {
         navigate("/auth");
@@ -72,7 +73,6 @@ const Profile = () => {
     setLoading(true);
 
     try {
-      // Update Supabase profiles
       const { error: supabaseError } = await supabase
         .from("profiles")
         .update({
@@ -85,7 +85,6 @@ const Profile = () => {
 
       if (supabaseError) throw supabaseError;
 
-      // Sync to MySQL database
       const { error: mysqlError } = await supabase.functions.invoke('mysql-sync-user', {
         body: {
           userId: user.id,
@@ -98,7 +97,6 @@ const Profile = () => {
 
       if (mysqlError) {
         console.error('MySQL sync warning:', mysqlError);
-        // Don't block the success - profile is saved in Supabase
       }
 
       toast({
@@ -119,6 +117,16 @@ const Profile = () => {
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate("/");
+  };
+
+  const handleRemoveCourse = async (courseId: number) => {
+    await removeCourse(courseId);
+    refreshSavedCourses();
+  };
+
+  const handleCompleteCourse = async (courseId: number) => {
+    await completeCourse(courseId);
+    refreshSavedCourses();
   };
 
   if (loadingProfile) {
@@ -145,7 +153,7 @@ const Profile = () => {
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-12 max-w-2xl">
+      <div className="container mx-auto px-4 py-12 max-w-4xl space-y-8">
         <Card>
           <CardHeader>
             <CardTitle>Your Profile</CardTitle>
@@ -217,6 +225,23 @@ const Profile = () => {
                 {loading ? "Updating..." : "Update Profile"}
               </Button>
             </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Saved Courses</CardTitle>
+            <CardDescription>
+              Courses you've bookmarked for later
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SavedCoursesSection 
+              courses={savedCourses}
+              onRemove={handleRemoveCourse}
+              onComplete={handleCompleteCourse}
+              loading={loadingSavedCourses}
+            />
           </CardContent>
         </Card>
       </div>

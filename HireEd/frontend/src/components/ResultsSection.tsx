@@ -160,8 +160,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { BookOpen, TrendingUp, CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BookOpen, TrendingUp, Bookmark, BookmarkCheck } from "lucide-react";
 
 interface Course {
   course_id?: number;
@@ -186,6 +186,9 @@ interface ResultsSectionProps {
   courses?: Course[];
   careers?: Career[];
   searchQuery: string;
+  savedCourseIds?: Set<number>;
+  onSaveCourse?: (courseId: number) => void;
+  onRemoveCourse?: (courseId: number) => void;
 }
 
 const ratingClass = (rating: number) => {
@@ -244,8 +247,19 @@ export const ResultsSection = ({
   courses,
   careers,
   searchQuery,
+  savedCourseIds = new Set(),
+  onSaveCourse,
+  onRemoveCourse,
 }: ResultsSectionProps) => {
   if (!type) return null;
+
+  const handleSaveToggle = (courseId: number) => {
+    if (savedCourseIds.has(courseId)) {
+      onRemoveCourse?.(courseId);
+    } else {
+      onSaveCourse?.(courseId);
+    }
+  };
 
   return (
     <section className="py-12 bg-background">
@@ -264,54 +278,72 @@ export const ResultsSection = ({
 
           {type === "courses" && courses && (
             <div className="space-y-4">
-              {courses.map((course, index) => (
-                <Card
-                  key={course.course_id || index}
-                  className="hover:shadow-lg transition-shadow"
-                >
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <BookOpen className="h-5 w-5 text-primary" />
-                          <span className="text-sm font-medium text-muted-foreground">
-                            {course.subject}
-                          </span>
+              {courses.map((course, index) => {
+                const courseId = course.course_id || index;
+                const isSaved = savedCourseIds.has(courseId);
+
+                return (
+                  <Card
+                    key={courseId}
+                    className="hover:shadow-lg transition-shadow"
+                  >
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <BookOpen className="h-5 w-5 text-primary" />
+                            <span className="text-sm font-medium text-muted-foreground">
+                              {course.subject}
+                            </span>
+                          </div>
+                          <CardTitle className="text-xl">
+                            {course.course_title}
+                          </CardTitle>
                         </div>
-                        <CardTitle className="text-xl">
-                          {course.course_title}
-                        </CardTitle>
+                        <div className="flex items-center gap-3">
+                          <div className="text-right">
+                            {course.rating && (
+                              <>
+                                <div
+                                  className={`text-2xl font-bold ${ratingClass(
+                                    course.rating
+                                  )} w-9 text-center inline-block`}
+                                >
+                                  {course.rating}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  Rating
+                                </div>
+                              </>
+                            )}
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleSaveToggle(courseId)}
+                            className={isSaved ? "text-primary" : "text-muted-foreground hover:text-primary"}
+                          >
+                            {isSaved ? (
+                              <BookmarkCheck className="h-5 w-5" />
+                            ) : (
+                              <Bookmark className="h-5 w-5" />
+                            )}
+                          </Button>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        {course.rating && (
-                          <>
-                            <div
-                              className={`text-2xl font-bold ${ratingClass(
-                                course.rating
-                              )} w-9 text-center inline-block`}
-                            >
-                              {course.rating}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              Rating
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    {course.level && (
-                      <div className="flex items-center gap-2">
-                        <Badge className={levelClass(course.level)}>
-                          {" "}
-                          {course.level}
-                        </Badge>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardHeader>
+                    <CardContent>
+                      {course.level && (
+                        <div className="flex items-center gap-2">
+                          <Badge className={levelClass(course.level)}>
+                            {course.level}
+                          </Badge>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           )}
 
@@ -356,10 +388,7 @@ export const ResultsSection = ({
                         <p className="text-sm font-medium mb-2">
                           Required Qualification:
                         </p>
-                        <Badge
-                          className={qualificationJob(career.qualification)}
-                        >
-                          {" "}
+                        <Badge className={qualificationJob(career.qualification)}>
                           {career.qualification}
                         </Badge>
                       </div>
