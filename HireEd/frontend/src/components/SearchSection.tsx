@@ -15,9 +15,15 @@ export const SearchSection = ({ onCareerSearch, onCourseSearch }: SearchSectionP
   const [courseInput, setCourseInput] = useState("");
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
 
-  const handleCareerSearch = () => {
-    if (careerInput.trim()) {
+  const handleCareerSearch = async () => {
+    if (!careerInput.trim()) return;
+
+    try {
+      const res = await fetch (`http://localhost:3000/jobs?career=${encodeURIComponent(careerInput)}`);
+      const data = await res.json();
       onCareerSearch(careerInput);
+    } catch (err) {
+      console.error("error:", err);
     }
   };
 
