@@ -91,6 +91,27 @@ const Profile = () => {
     }
   };
 
+  const handleDeleteProfile = async () => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const res = await fetch("http://localhost:3000/users", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ user_id: user.user_id }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      toast({ title: "Account deleted", description: "Your profile has been removed." });
+      await apiSignOut();
+      navigate("/");
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSignOut = async () => {
     await apiSignOut();
     navigate("/");
@@ -200,6 +221,9 @@ const Profile = () => {
 
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? "Updating..." : "Update Profile"}
+              </Button>
+              <Button type="button" variant="destructive" className="w-full" onClick={handleDeleteProfile} disabled={loading}>
+                Delete Profile
               </Button>
             </form>
           </CardContent>
