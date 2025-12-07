@@ -12,6 +12,7 @@ const userRouter = require("./routes/users");
 const jobRouter = require("./routes/jobs");
 const courseRouter = require("./routes/courses");
 const cookieParser = require("cookie-parser");
+const userCoursesRouter = require("./routes/userCourses");
 
 // Dynamic CORS setup
 const corsOptions = {
@@ -46,5 +47,6 @@ app.use("/auth", authRouter);
 app.use("/users", userRouter);
 app.use("/jobs", jobRouter);
 app.use("/courses", courseRouter);
+app.use("/user-courses", userCoursesRouter);
 
 module.exports = app;

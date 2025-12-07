@@ -66,7 +66,7 @@ exports.completeCourse = async (req, res) => {
     const pool = await db;
     const { userId, courseId } = req.body;
     const [result] = await pool.query(
-      "UPDATE UsersCourses SET status = 'completed', date_saved = NOW() WHERE user_id = ? AND course_id = ?",
+      "UPDATE UsersCourses SET status = 'completed', date_added = NOW() WHERE user_id = ? AND course_id = ?",
       [userId, courseId]
     );
 
