@@ -244,6 +244,23 @@ const Profile = () => {
             />
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Recomended Jobs</CardTitle>
+            <CardDescription>
+              Job recomendations based on your saved courses
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SavedCoursesSection 
+              courses={savedCourses}
+              onRemove={handleRemoveCourse}
+              onComplete={handleCompleteCourse}
+              loading={loadingSavedCourses}
+            />
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
