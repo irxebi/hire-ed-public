@@ -114,7 +114,7 @@ const Auth = () => {
   };
 
   const deleteBackendUser = async (email) => {
-    await fetch("http://localhost:3000//users", {
+    await fetch("http://localhost:3000/users", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
