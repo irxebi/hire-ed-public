@@ -12,7 +12,7 @@ interface SavedCourse {
   status?: string;
 }
 
-export const useSavedCourses = (userId: string | undefined) => {
+export const useSavedCourses = (userId: string | number | undefined) => {
   const [savedCourses, setSavedCourses] = useState<SavedCourse[]>([]);
   const [savedCourseIds, setSavedCourseIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(false);

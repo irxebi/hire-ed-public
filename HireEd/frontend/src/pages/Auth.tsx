@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { apiMe, apiSignIn, apiSignUp } from "@/lib/auth"; // helper
 
 const Auth = () => {
   const [email, setEmail] = useState("");
@@ -17,21 +17,11 @@ const Auth = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Check if user is already logged in
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        navigate("/");
-      }
-    });
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session) {
-        navigate("/");
-      }
-    });
-
-    return () => subscription.unsubscribe();
+    apiMe()
+      .then(() => navigate("/"))
+      .catch(() => {
+        // not authenticated; stay on auth page
+      });
   }, [navigate]);
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -39,52 +29,12 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      const res = await fetch(`http://localhost:3000/users?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`);
-      if (!res.ok) throw new Error(await res.text());
-
-      const users = await res.json();
-      if (!Array.isArray(users) || users.length === 0) {
-        toast({
-          title: "Sign in failed",
-          description: "User not found",
-          variant: "destructive"
-        });
-        return;
-      }
-
-      const gcpUser = users.find((u) => u.email == email);
-      const fullName = gcpUser?.user_name || email;
-      const major = gcpUser?.major ?? null;
-      const degree = gcpUser?.degree ?? null;
-
-      // create a user to supabase to log into session if user exists only in GCP
-      const supabaseLogin = async() => {
-        const { error, data } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (!error) return data;
-        
-        const { error: signUpErr } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName, major, degree } },
-        });
-        if (signUpErr && !String(signUpErr.message || "").toLowerCase().includes("already")) {
-          throw signUpErr;
-        }
-        const { error: signInErr, data: signInData } = await supabase.auth.signInWithPassword({ email, password });
-        if (signInErr) throw signInErr;
-        return signInData;
-      };
-
-      await supabaseLogin();
-
+      await apiSignIn({ email, password });
       toast({
         title: "Success!",
         description: "You have been signed in successfully.",
       });
+      navigate("/");
       
     } catch (error: any) {
       toast({
@@ -98,56 +48,14 @@ const Auth = () => {
   };
 
 
-  const createBackendUser = async () => {
-    const res = await fetch("http://localhost:3000/users", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        user_name: fullName,
-        email,
-        major: null,
-        degree: null,
-        password,
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(await res.text() || "Error signing up");
-    } 
-  };
-
-  const deleteBackendUser = async (email) => {
-    await fetch("http://localhost:3000/users", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    }).catch((err) => console.error("Delete failed:", err));
-  };
-
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      await createBackendUser();
-
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: `${window.location.origin}/`, data: { full_name: fullName } },
-      });
-
-      if (error) {
-        if (email) await deleteBackendUser(email);
-        toast({
-          title: "Error signing up",
-          description: error.message + "; Double check your password is at least 6 characters and contains at least one numerical value.",
-          variant: "destructive",
-        });
-        return;
-      } 
-
-      toast({ title: "Success!", description: "Your account has been created. You can now sign in." });
-      
+      await apiSignUp({ user_name: fullName, email, password, major: null, degree: null });
+      toast({ title: "Success!", description: "Your account has been created." });
+      navigate("/");
     } catch (err: any) {
       toast({ 
         title: "Error signing up", 

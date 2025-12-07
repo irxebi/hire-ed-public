@@ -1,18 +1,26 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { User } from "@supabase/supabase-js";
 import { useSavedCourses } from "@/hooks/useSavedCourses";
 import { SavedCoursesSection } from "@/components/SavedCoursesSection";
+import { apiMe, apiSignOut } from "@/lib/auth";
+
+type AppUser = {
+  user_id: number;
+  email: string;
+  user_name?: string;
+  major?: string;
+  degree?: string;
+  bio?: string;
+};
 
 const Profile = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
   const [major, setMajor] = useState("");
@@ -22,48 +30,26 @@ const Profile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const { savedCourses, loading: loadingSavedCourses, removeCourse, completeCourse, refreshSavedCourses } = useSavedCourses(user?.id);
+  const { savedCourses, loading: loadingSavedCourses, removeCourse, completeCourse, refreshSavedCourses } =
+    useSavedCourses(user?.user_id);
 
   useEffect(() => {
     const loadUserData = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session) {
+      try {
+        const me = await apiMe();
+        setUser(me);
+        setFullName(me.user_name || "");
+        setBio(me.bio || "");
+        setMajor(me.major || "");
+        setDegree(me.degree || "");
+      } catch (err) {
         navigate("/auth");
-        return;
+      } finally {
+        setLoadingProfile(false);
       }
-
-      setUser(session.user);
-
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", session.user.id)
-        .single();
-
-      if (error) {
-        console.error("Error loading profile:", error);
-      } else if (profile) {
-        setFullName(profile.full_name || "");
-        setBio(profile.bio || "");
-        setMajor(profile.major || "");
-        setDegree(profile.degree || "");
-      }
-
-      setLoadingProfile(false);
     };
 
     loadUserData();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!session) {
-        navigate("/auth");
-      } else {
-        setUser(session.user);
-      }
-    });
-
-    return () => subscription.unsubscribe();
   }, [navigate]);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
@@ -73,30 +59,21 @@ const Profile = () => {
     setLoading(true);
 
     try {
-      const { error: supabaseError } = await supabase
-        .from("profiles")
-        .update({
-          full_name: fullName,
-          bio: bio,
-          major: major,
-          degree: degree,
-        })
-        .eq("id", user.id);
-
-      if (supabaseError) throw supabaseError;
-
-      const { error: mysqlError } = await supabase.functions.invoke('mysql-sync-user', {
-        body: {
-          userId: user.id,
-          email: user.email,
-          fullName,
+      const res = await fetch("http://localhost:3000/users", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          user_id: user.user_id,
+          user_name: fullName,
           major,
           degree,
-        }
+          bio,
+        }),
       });
 
-      if (mysqlError) {
-        console.error('MySQL sync warning:', mysqlError);
+      if (!res.ok) {
+        throw new Error(await res.text());
       }
 
       toast({
@@ -115,7 +92,7 @@ const Profile = () => {
   };
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await apiSignOut();
     navigate("/");
   };
 
@@ -141,7 +118,7 @@ const Profile = () => {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 
+          <h1
             onClick={() => navigate("/")}
             className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent cursor-pointer"
           >

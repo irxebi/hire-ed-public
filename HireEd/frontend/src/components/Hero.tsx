@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { GraduationCap, Briefcase, ArrowRight, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
+import { apiMe } from "@/lib/auth";
 
 interface HeroProps {
   onGetStarted: () => void;
@@ -13,17 +13,9 @@ export const Hero = ({ onGetStarted }: HeroProps) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    // Check if user is logged in
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setIsLoggedIn(!!session);
-    });
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setIsLoggedIn(!!session);
-    });
-
-    return () => subscription.unsubscribe();
+    apiMe()
+      .then(() => setIsLoggedIn(true))
+      .catch(() => setIsLoggedIn(false));
   }, []);
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-primary/5 to-background pt-20 pb-16">
