@@ -21,7 +21,7 @@ export const SearchSection = ({ onCareerSearch, onCourseSearch }: SearchSectionP
     try {
       const res = await fetch (`http://localhost:3000/jobs?career=${encodeURIComponent(careerInput)}`);
       const data = await res.json();
-      onCareerSearch(data);
+      onCareerSearch(careerInput);
     } catch (err) {
       console.error("error:", err);
     }
