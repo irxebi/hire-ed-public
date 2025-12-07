@@ -52,8 +52,10 @@ const Auth = () => {
         return;
       }
 
-      const gcpUser = users.find((u) => u.email === email);
-      const fullName = gcpUser.user_name;
+      const gcpUser = users.find((u) => u.email == email);
+      const fullName = gcpUser?.user_name || email;
+      const major = gcpUser?.major ?? null;
+      const degree = gcpUser?.degree ?? null;
 
       // create a user to supabase to log into session if user exists only in GCP
       const supabaseLogin = async() => {
@@ -67,7 +69,7 @@ const Auth = () => {
         const { error: signUpErr } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { full_name: fullName } },
+          options: { data: { full_name: fullName, major, degree } },
         });
         if (signUpErr && !String(signUpErr.message || "").toLowerCase().includes("already")) {
           throw signUpErr;

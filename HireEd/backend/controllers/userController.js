@@ -1,12 +1,23 @@
 const db = require("../config/database");
 
-exports.getUsers = async (req, res) => {
+exports.getUser = async (req, res) => {
     try {
-        const { email, password } = req.query
+        const { email, password } = req.query;
         const pool = await db;
 
-        const sql = `SELECT * FROM Users WHERE email = ? AND password = ? LIMIT 1`;
-        const [rows] = await pool.query(sql, [email,password]);
+        if (!email) {
+            const [rows] = await pool.query("SELECT * FROM Users LIMIT 100");
+            return res.json(rows);
+        }
+
+        const sql = `
+            SELECT * FROM Users
+            WHERE email = ?
+            ${password ? "AND password = ?" : ""}
+            LIMIT 1
+        `;
+        const params = password ? [email, password] : [email];
+        const [rows] = await pool.query(sql, params);
         return res.json(rows);
     } catch (err) {
         console.error("DB ERROR:", err);
@@ -35,7 +46,7 @@ exports.createUser = async (req, res) => {
             email,
             major ?? null,
             degree ?? null,
-            password
+            password ?? null
         ]);
 
         res.status(201).json({
@@ -52,22 +63,47 @@ exports.createUser = async (req, res) => {
 // delete by id
 exports.deleteUser = async (req, res) => {
     try {
-    const { user_id, email } = req.body;
-    if (!user_id && !email) {
-    return res.status(400).json({ message: "email is required" });
+        const { email, user_id } = req.body;
+        if (!email && !user_id) return res.status(400).json({ message: "email or user_id required" });
+
+        const pool = await db;
+        const [result] = await pool.query(
+        user_id ? "DELETE FROM Users WHERE user_id = ?" : "DELETE FROM Users WHERE email = ?",
+        [user_id ?? email]
+        );
+        if (result.affectedRows === 0) return res.status(404).json({ message: "User not found" });
+
+        res.json({ message: "User deleted" });
+    } catch (err) {
+        console.error("DB ERROR:", err);
+        res.status(500).send("Database Error");
     }
+};
 
-    const pool = await db;
-    const sql = "DELETE FROM Users WHERE email = ?";
+exports.updateUser = async (req, res) => {
+    try {
+        const { email, user_id, user_name, major, degree, password } = req.body;
+        if (!email && !user_id) return res.status(400).json({ message: "email or user_id required" });
 
-    const [result] = await pool.query(sql, email);
-    if (result.affectedRows === 0) {
-    return res.status(404).json({ message: "User not found" });
+        const pool = await db;
+        const sql = `
+            UPDATE Users
+            SET
+                user_name = COALESCE(?, user_name),
+                major     = COALESCE(?, major),
+                degree    = COALESCE(?, degree),
+                password  = COALESCE(?, password)
+            WHERE ${user_id ? "user_id = ?" : "email = ?"}
+        `;
+        const params = user_id
+            ? [user_name ?? null, major ?? null, degree ?? null, password ?? null, user_id]
+            : [user_name ?? null, major ?? null, degree ?? null, password ?? null, email];
+
+        const [result] = await pool.query(sql, params);
+        if (result.affectedRows === 0) return res.status(404).json({ message: "User not found" });
+        res.json({ message: "User updated" });
+    } catch (err) {
+        console.error("DB ERROR:", err);
+        res.status(500).send("Database Error");
     }
-
-    res.json({ message: "User deleted" });
-} catch (err) {
-    console.error("DB ERROR:", err);
-    res.status(500).send("Database Error");
-}
 };
