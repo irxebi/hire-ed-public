@@ -4,7 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useSavedCourses } from "@/hooks/useSavedCourses";
 import { SavedCoursesSection } from "@/components/SavedCoursesSection";
@@ -30,8 +36,14 @@ const Profile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const { savedCourses, loading: loadingSavedCourses, removeCourse, completeCourse, refreshSavedCourses } =
-    useSavedCourses(user?.user_id);
+  const {
+    savedCourses,
+    completedCourses,
+    loading: loadingSavedCourses,
+    removeCourse,
+    completeCourse,
+    refreshSavedCourses,
+  } = useSavedCourses(user?.user_id);
 
   useEffect(() => {
     const loadUserData = async () => {
@@ -102,11 +114,18 @@ const Profile = () => {
         body: JSON.stringify({ user_id: user.user_id }),
       });
       if (!res.ok) throw new Error(await res.text());
-      toast({ title: "Account deleted", description: "Your profile has been removed." });
+      toast({
+        title: "Account deleted",
+        description: "Your profile has been removed.",
+      });
       await apiSignOut();
       navigate("/");
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({
+        title: "Error",
+        description: err.message,
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -222,7 +241,13 @@ const Profile = () => {
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? "Updating..." : "Update Profile"}
               </Button>
-              <Button type="button" variant="destructive" className="w-full" onClick={handleDeleteProfile} disabled={loading}>
+              <Button
+                type="button"
+                variant="destructive"
+                className="w-full"
+                onClick={handleDeleteProfile}
+                disabled={loading}
+              >
                 Delete Profile
               </Button>
             </form>
@@ -237,11 +262,28 @@ const Profile = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <SavedCoursesSection 
+            <SavedCoursesSection
               courses={savedCourses}
               onRemove={handleRemoveCourse}
               onComplete={handleCompleteCourse}
               loading={loadingSavedCourses}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Completed Courses</CardTitle>
+            <CardDescription>Courses you've completed</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SavedCoursesSection
+              courses={completedCourses}
+              onRemove={handleRemoveCourse}
+              onComplete={handleCompleteCourse}
+              loading={loadingSavedCourses}
+              // optionally disable complete button since they are already done
+              // disableCompledtebutton={true}
             />
           </CardContent>
         </Card>
@@ -254,7 +296,7 @@ const Profile = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <SavedCoursesSection 
+            <SavedCoursesSection
               courses={savedCourses}
               onRemove={handleRemoveCourse}
               onComplete={handleCompleteCourse}
