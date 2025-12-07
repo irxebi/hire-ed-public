@@ -3,11 +3,15 @@ import { Hero } from "@/components/Hero";
 import { SearchSection } from "@/components/SearchSection";
 import { ResultsSection } from "@/components/ResultsSection";
 import { useSavedCourses } from "@/hooks/useSavedCourses";
+import { apiMe } from "@/lib/auth";
 
 interface User {
-  id: string;
+  user_id: number;
   email: string;
-  full_name?: string;
+  user_name?: string;
+  major?: string;
+  degree?: string;
+  bio?: string;
 }
 
 const Index = () => {
@@ -19,7 +23,7 @@ const Index = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   // Fetch saved courses only when user is available
-  const { savedCourseIds, saveCourse, removeCourse } = useSavedCourses(user?.id);
+  const { savedCourseIds, saveCourse, removeCourse } = useSavedCourses(user?.user_id);
 
   const scrollToResults = () => {
     setTimeout(() => {
@@ -30,21 +34,10 @@ const Index = () => {
     }, 100);
   };
 
-  // Load the current user from your GCP backend
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await fetch(`http://localhost:3000/user/current`, {
-          credentials: "include", // if your API uses cookies/session
-        });
-        const data = await res.json();
-        if (data?.user) setUser(data.user);
-      } catch (err) {
-        console.error("Error fetching user:", err);
-      }
-    };
-
-    fetchUser();
+    apiMe()
+      .then((me) => setUser(me))
+      .catch(() => setUser(null));
   }, []);
 
   const handleCareerSearch = async (career: string) => {

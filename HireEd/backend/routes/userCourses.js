@@ -12,6 +12,6 @@ router.post("/", userCoursesController.saveCourse);
 router.delete("/", userCoursesController.removeCourse);
 
 // POST /user-courses/completed → mark a course as completed
-router.post("/completed", userCoursesController.markCompleted);
+router.post("/completed", userCoursesController.completeCourse);
 
 module.exports = router;
