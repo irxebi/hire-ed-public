@@ -11,7 +11,7 @@ router.post("/", userCoursesController.saveCourse);
 // DELETE /user-courses → remove a saved course
 router.delete("/", userCoursesController.removeCourse);
 
-// POST /user-courses/completed → mark a course as completed
-router.post("/completed", userCoursesController.completeCourse);
+// POST /user-courses/completed → mark a course as completed (using stored procedure now)
+// router.post("/completed", userCoursesController.completeCourse);
 
 module.exports = router;

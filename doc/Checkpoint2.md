@@ -4,7 +4,7 @@
 
 ### CRUD Operations
 
-Using the CRUD operations on the UsersCourses table, implemented in [HireEd/backend/controllers/userCoursesController.js](https://www.example.com](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/HireEd/backend/controllers/userCoursesController.js)):
+Using the CRUD operations on the ```UsersCourses``` table as example, implemented in [HireEd/backend/controllers/userCoursesController.js](https://www.example.com](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/HireEd/backend/controllers/userCoursesController.js)):
 
 * Create
 
@@ -64,7 +64,7 @@ WHERE user_id = ? AND course_id = ? AND status = 'saved';
 
 ### Transactions
 
-The ```sp_UpdateCourseStatusAndRecommendJobs``` procedure is a **transactional** operation that updates the status of a user’s course(s) between ```saved``` and ```completed```, and simultaneously generates personalized job recommendations based on the skills the user has acquired from their completed courses. The procedure is designed to be called directly from an application, providing an atomic, consistent, and functional interface for course management and career guidance. 
+The ```sp_UpdateCourseStatusAndRecommendJobs``` procedure is a **transactional** operation that updates the status of a user’s course(s) between 'saved' and 'completed', and simultaneously generates personalized job recommendations based on the skills the user has acquired from their completed courses. The procedure is designed to be called directly from an application, providing an atomic, consistent, and functional interface for course management and career guidance. 
 
 **Advanced Query 1 - Top Job Recommendations:** Generate the top recommended jobs for the user based on the skills acquired from all completed courses.
 
@@ -292,11 +292,11 @@ END;
 
 The ```Users``` table uses multiple types of constraints to ensure data integrity and enforce business rules:
 
-1. **Primary Key (user_id)** – Ensures each user has a unique identifier.
+1. **Primary Key (```user_id```)** – Ensures each user has a unique identifier.
 
-2. **Unique Key (email)** – Guarantees no two users can register with the same email.
+2. **Unique Key (```email```)** – Guarantees no two users can register with the same email.
 
-3. **Tuple-level Check (check_password_format)** – Enforces that each password has at least 6 characters, contains at least one uppercase letter, and at least one numeric digit.
+3. **Tuple-level Check (```check_password_format```)** – Enforces that each password has at least 6 characters, contains at least one uppercase letter, and at least one numeric digit.
 
 4. **Attribute-level constraints** – ```NOT NULL``` on ```user_id``` and ```password``` ensures these essential fields are always provided.
 
@@ -330,7 +330,7 @@ The overall direction of our project remained consistent with the Stage 1 propos
   
 **2. Discuss what you think your application achieved or failed to achieve regarding its usefulness.**
 
-Our application successfully implements the core functionality of course-to-job and job-to-course skill-based matching. The advanced database programs—such as procedures for recommending courses, computing missing skills, and tracking user progress—work effectively to support this functionality. However, the search conditions are somewhat strict and inflexible, and the skills extracted from course and job descriptions are not fully comprehensive or descriptive. As a result, the search results are more limited than expected. While the database programs perform as intended, the application could be improved with more sophisticated skill extraction and more flexible search strategies beyond simple ```LIKE``` queries.
+Our application successfully implements the core functionality of course-to-job and job-to-course skill-based matching. The advanced database programs—such as procedures for recommending courses, computing missing skills, and tracking user progress—work effectively to support this functionality. However, the search conditions are somewhat strict and inflexible, and the skills extracted from course and job descriptions are not fully comprehensive. As a result, the search results are more limited than expected. While the database programs perform as intended, the application could be improved with more sophisticated skill extraction and more flexible search strategies beyond simple ```LIKE``` queries.
 
 **3. Discuss if you changed the schema or source of the data for your application.**
 
@@ -338,29 +338,29 @@ We did not change our data sources from the proposal. The only exception was the
 
 We also enhanced the schema with additional integrity constraints:
 
-* a UNIQUE constraint on email
+* a ```UNIQUE``` constraint on email
 
-* a CHECK constraint enforcing password complexity
+* a ```CHECK``` constraint enforcing password complexity
 
-* a new password column (hashed before insertion)
+* a new ```password``` column (hashed before insertion)
 
 These changes improved data validity and security without altering the core dataset sources.
 
 **4. Discuss what you change to your ER diagram and/or your table implementations. What are some differences between the original design and the final design? Why? What do you think is a more suitable design?**
 
-In our UML diagram, we did not show the UsersCourses or UsersJobs relationships because we initially treated them as simple many-to-many tables containing only two foreign keys as their composite primary key. 
+In our UML diagram, we did not show the ```UsersCourses``` or ```UsersJobs``` relationships because we initially treated them as simple many-to-many tables containing only two foreign keys as their composite primary key. 
 
 However, during implementation we discovered the need to store user-specific information, such as:
 
-* UsersCourses.status (```saved``` / ```completed```)
+* ```UsersCourses.status``` ('saved' / 'completed')
 
-* UsersJobs.status (```saved``` / ```applied```)
+* ```UsersJobs.status``` ('saved' / 'applied')
 
 Adding these attributes converted the relationships into full associative entities, which required updating the table implementations even though the UML diagram remained simplified.
 
 We also added:
 
-* a password column (hashed) in the Users table, which was not part of the UML diagram
+* a ```password``` column (hashed) in the Users table, which was not part of the UML diagram
 
 * two referential integrity triggers preventing deletion of companies or institutions that still have dependent jobs or courses
 
@@ -368,15 +368,7 @@ These updates made the final design more suitable because they support personali
 
 **5. Discuss what functionalities you added or removed. Why?**
 
-We expanded the functionality of our application beyond simply allowing users to view courses and jobs. In the final design, we added interactive features that let users save items of interest and update their status over time.
-
-Specifically, users can now:
-
-* Save courses they plan to take and later mark them as ```completed```.
-
-* Save jobs they are interested in and update their status to ```applied```.
-
-These enhancements leverage our existing relationship tables (UsersCourses and UsersJobs) and transform them from passive linkage tables into meaningful user-specific tracking tools.
+We expanded the functionality of our application beyond simply allowing users to view courses and jobs. In the final design, we added interactive features that let users save items of interest and update their status over time. These enhancements leverage our existing relationship tables (UsersCourses and UsersJobs) and transform them from passive linkage tables into meaningful user-specific tracking tools.
 
 We added these features because they create a more personalized, engaging, and realistic user experience. By allowing users to build a learning plan, track progress, and manage their job search activity, the application becomes far more useful than a simple catalog of listings.
 
@@ -403,7 +395,7 @@ Because these computations happen inside the database, the application simply re
 
 **Dynamic updates tied directly to user actions**
 
-The transaction-based procedure that toggles course statuses (saved ↔ completed) ensures that each user action automatically triggers a recalculation of personalized job suggestions.
+The transaction-based procedure that toggles course statuses ('saved' ↔ 'completed') ensures that each user action automatically triggers a recalculation of personalized job suggestions.
 This creates a responsive, adaptive application where the results evolve as the user progresses through courses.
 
 **7. Each team member should describe one technical challenge that the team encountered.  This should be sufficiently detailed such that another future team could use this as helpful advice if they were to start a similar project or where to maintain your project.**

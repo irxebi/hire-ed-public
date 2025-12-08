@@ -1,9 +1,9 @@
 const db = require("../config/database");
 
 exports.getJobs = async (req, res) => {
-  try {
-    const pool = await db;
-    const { career } = req.query;
+    try {
+        const pool = await db;
+        const { career } = req.query;
 
     if (!career) {
       return res.status(400).json({ error: "Missing course input" });
@@ -51,4 +51,38 @@ exports.getJobs = async (req, res) => {
     console.error("DB ERROR:", err);
     res.status(500).send("Database Error");
   }
+};
+
+
+exports.updateCourseAndRecommendJobs = async (req, res) => {
+    try {
+        const { user_id, course_id } = req.body;
+        if (user_id == null|| course_id == null) return res.status(400).json({ message: "user_id and course_id are required" });
+
+        const pool = await db;
+
+        const [results] = await pool.query(
+            "CALL sp_UpdateCourseStatusAndRecommendJobs(?, ?)",
+            [user_id, course_id]
+        );
+
+        const recordsets = Array.isArray(results) ? results.filter(Array.isArray) : [];
+
+        let skillAlignment = [];
+        let topJobs = [];
+
+        for (const set of recordsets) {
+            if (!set.length || typeof set[0] !== "object") continue;
+            if ("skill_status" in set[0]) {
+                skillAlignment = set;
+            } else if ("matching_skills" in set[0] || ("job_id" in set[0] && "company_name" in set[0])) {
+                topJobs = set;
+            }
+        }
+
+        res.json({ skillAlignment, topJobs });
+    } catch (err) {
+        console.error("DB ERROR:", err);
+        res.status(500).send("Database Error");
+    }
 };

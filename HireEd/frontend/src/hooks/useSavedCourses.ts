@@ -99,31 +99,31 @@ export const useSavedCourses = (userId: string | number | undefined) => {
     }
   };
 
-  const completeCourse = async (courseId: number) => {
-    if (!userId) return false;
+  // const completeCourse = async (courseId: number) => {
+  //   if (!userId) return false;
 
-    try {
-      const res = await fetch(`http://localhost:3000/user-courses/completed`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, courseId }),
-      });
+  //   try {
+  //     const res = await fetch(`http://localhost:3000/user-courses/completed`, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({ userId, courseId }),
+  //     });
 
-      if (!res.ok) throw new Error("Failed to mark as completed");
+  //     if (!res.ok) throw new Error("Failed to mark as completed");
 
-      fetchSavedCourses();
-      toast({ title: "Completed!", description: "Course marked as completed." });
-      return true;
-    } catch (err) {
-      console.error(err);
-      toast({
-        title: "Error",
-        description: "Could not mark course completed.",
-        variant: "destructive",
-      });
-      return false;
-    }
-  };
+  //     fetchSavedCourses();
+  //     toast({ title: "Completed!", description: "Course marked as completed." });
+  //     return true;
+  //   } catch (err) {
+  //     console.error(err);
+  //     toast({
+  //       title: "Error",
+  //       description: "Could not mark course completed.",
+  //       variant: "destructive",
+  //     });
+  //     return false;
+  //   }
+  // };
 
   useEffect(() => {
     fetchSavedCourses();
@@ -136,7 +136,6 @@ export const useSavedCourses = (userId: string | number | undefined) => {
     loading,
     saveCourse,
     removeCourse,
-    completeCourse,
     refreshSavedCourses: fetchSavedCourses,
   };
 };

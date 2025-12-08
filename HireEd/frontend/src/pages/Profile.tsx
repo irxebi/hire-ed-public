@@ -13,8 +13,11 @@ import {
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useSavedCourses } from "@/hooks/useSavedCourses";
+import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { SavedCoursesSection } from "@/components/SavedCoursesSection";
 import { apiMe, apiSignOut } from "@/lib/auth";
+import { RecommendedJobs } from "@/components/RecommendedJobs";
+import { SavedJobsSection } from "@/components/SavedJobsSection";
 
 type AppUser = {
   user_id: number;
@@ -33,6 +36,8 @@ const Profile = () => {
   const [degree, setDegree] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(true);
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [loadingJobs, setLoadingJobs] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -41,9 +46,16 @@ const Profile = () => {
     completedCourses,
     loading: loadingSavedCourses,
     removeCourse,
-    completeCourse,
     refreshSavedCourses,
   } = useSavedCourses(user?.user_id);
+  const {
+    savedJobs,
+    savedJobIds,
+    loading: loadingSavedJobs,
+    saveJob,
+    removeJob,
+    refreshSavedJobs,
+  } = useSavedJobs(user?.user_id);
 
   useEffect(() => {
     const loadUserData = async () => {
@@ -141,10 +153,84 @@ const Profile = () => {
     refreshSavedCourses();
   };
 
-  const handleCompleteCourse = async (courseId: number) => {
-    await completeCourse(courseId);
-    refreshSavedCourses();
+  const handleSaveJob = async (jobId: number) => {
+    await saveJob(jobId);
+    refreshSavedJobs();
   };
+
+  const handleRemoveJob = async (jobId: number) => {
+    await removeJob(jobId);
+    refreshSavedJobs();
+  };
+
+  const handleToggleCourse = async (course_id: number) => {
+    if (!user) return;
+    try {
+      await fetch("http://localhost:3000/jobs/recommendations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        credentials: "include",
+        body: JSON.stringify({user_id: user.user_id, course_id: course_id })
+      });
+      await refreshSavedCourses();
+      await fetchRecommendedJobs();
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  };
+
+
+  const fetchRecommendedJobs = async (course_id: number = 0) => {
+    if (!user) return;
+    setLoadingJobs(true);
+
+    try {
+      const res = await fetch("http://localhost:3000/jobs/recommendations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ 
+          user_id: user.user_id, 
+          course_id: course_id 
+        }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+
+      const data = await res.json(); // { skillAlignment, topJobs }
+      const { skillAlignment = [], topJobs = [] } = data;
+
+      const grouped = skillAlignment.reduce((acc: any, row: any) => {
+        if (!acc[row.job_id]) acc[row.job_id] = { aligned: 0, missing: 0, missingSkills: [] };
+        if (row.skill_status === "aligned") acc[row.job_id].aligned += 1;
+        else acc[row.job_id].missing += 1;
+        if (row.skill_status === "missing" && acc[row.job_id].missingSkills.length < 3) {
+          acc[row.job_id].missingSkills.push(row.skill_name);
+        }
+        return acc;
+      }, {});
+
+      const merged = topJobs.map((job: any) => ({
+        ...job,
+        aligned: grouped[job.job_id]?.aligned || 0,
+        missing: grouped[job.job_id]?.missing || 0,
+        missingSkills: grouped[job.job_id]?.missingSkills || [],
+      }));
+
+      setJobs(merged);
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setLoadingJobs(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      fetchRecommendedJobs(); // defaults to course_id = 0
+    }
+  }, [user]);
 
   if (loadingProfile) {
     return (
@@ -227,17 +313,6 @@ const Profile = () => {
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="bio">Bio</Label>
-                <Textarea
-                  id="bio"
-                  placeholder="Tell us a little about yourself"
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  rows={4}
-                />
-              </div>
-
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? "Updating..." : "Update Profile"}
               </Button>
@@ -265,7 +340,7 @@ const Profile = () => {
             <SavedCoursesSection
               courses={savedCourses}
               onRemove={handleRemoveCourse}
-              onComplete={handleCompleteCourse}
+              onComplete={handleToggleCourse}
               loading={loadingSavedCourses}
             />
           </CardContent>
@@ -280,27 +355,40 @@ const Profile = () => {
             <SavedCoursesSection
               courses={completedCourses}
               onRemove={handleRemoveCourse}
-              onComplete={handleCompleteCourse}
               loading={loadingSavedCourses}
-              // optionally disable complete button since they are already done
-              // disableCompledtebutton={true}
+              disableComplete
             />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Recomended Jobs</CardTitle>
+            <CardTitle>Recommended Jobs</CardTitle>
             <CardDescription>
-              Job recomendations based on your saved courses
+              Job recommendations based on your completed courses
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <SavedCoursesSection
-              courses={savedCourses}
-              onRemove={handleRemoveCourse}
-              onComplete={handleCompleteCourse}
-              loading={loadingSavedCourses}
+            <RecommendedJobs
+              jobs={jobs}
+              loading={loadingJobs}
+              savedJobIds={savedJobIds}
+              onSaveJob={handleSaveJob}
+              onRemoveJob={handleRemoveJob}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Saved Jobs</CardTitle>
+            <CardDescription>Jobs you've bookmarked</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SavedJobsSection
+              jobs={savedJobs}
+              onRemove={handleRemoveJob}
+              loading={loadingSavedJobs}
             />
           </CardContent>
         </Card>

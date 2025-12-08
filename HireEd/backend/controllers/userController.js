@@ -67,10 +67,17 @@ exports.deleteUser = async (req, res) => {
         if (!email && !user_id) return res.status(400).json({ message: "email or user_id required" });
 
         const pool = await db;
-        const [result] = await pool.query(
-        user_id ? "DELETE FROM Users WHERE user_id = ?" : "DELETE FROM Users WHERE email = ?",
-        [user_id ?? email]
-        );
+        let id = user_id;
+        if (!id) {
+            const [rows] = await pool.query("SELECT user_id FROM Users WHERE email = ? LIMIT 1", [email]);
+            if (!rows.length) return res.status(404).json({ message: "User not found" });
+            id = rows[0].user_id;
+        }
+        
+        await pool.query("DELETE FROM UsersCourses WHERE user_id = ?", [id]);
+        await pool.query("DELETE FROM UsersJobs WHERE user_id = ?", [id]);
+        
+        const [result] = await pool.query("DELETE FROM Users WHERE user_id = ?", [id]);
         if (result.affectedRows === 0) return res.status(404).json({ message: "User not found" });
 
         res.json({ message: "User deleted" });
