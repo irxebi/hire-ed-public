@@ -1,7 +1,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Bookmark, BookmarkCheck, Briefcase, Telescope } from "lucide-react";
 
 type Job = {
     job_id: number;
@@ -29,7 +29,18 @@ export const RecommendedJobs = ({
     onRemoveJob,
 }: Props) => {
     if (loading) return <p className="text-sm text-muted-foreground">Loading jobs...</p>;
-    if (!jobs.length) return <p className="text-sm text-muted-foreground">No recommendations yet.</p>;
+
+    if (jobs.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <Telescope className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+        <p className="text-muted-foreground">No recommendations yet.</p>
+        <p className="text-sm text-muted-foreground">
+          Complete some courses and come back for personalized job recommendations.
+        </p>
+      </div>
+    );
+  }
 
     const handleSaveToggle = (jobId: number) => {
         if (savedJobIds.has(jobId)) {

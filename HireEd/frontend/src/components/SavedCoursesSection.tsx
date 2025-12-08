@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Trash2 } from "lucide-react";
+import { BookOpen, Trash2, CircleCheckBig } from "lucide-react";
 
 interface SavedCourse {
   id: number;
