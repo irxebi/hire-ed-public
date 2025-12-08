@@ -53,6 +53,7 @@ const Profile = () => {
     savedJobIds,
     loading: loadingSavedJobs,
     saveJob,
+    applyJob,
     removeJob,
     refreshSavedJobs,
   } = useSavedJobs(user?.user_id);
@@ -158,9 +159,16 @@ const Profile = () => {
     refreshSavedJobs();
   };
 
+  const handleApplyJob = async (jobId: number) => {
+    await applyJob(jobId);
+    refreshSavedJobs();
+  };
+
   const handleRemoveJob = async (jobId: number) => {
     await removeJob(jobId);
     refreshSavedJobs();
+    // Re-fetch recommendations so removed jobs can reappear if applicable
+    await fetchRecommendedJobs();
   };
 
   const handleToggleCourse = async (course_id: number) => {
@@ -388,6 +396,7 @@ const Profile = () => {
             <SavedJobsSection
               jobs={savedJobs}
               onRemove={handleRemoveJob}
+              onApply={handleApplyJob}
               loading={loadingSavedJobs}
             />
           </CardContent>

@@ -51,13 +51,20 @@ export const useSavedJobs = (userId: string | number | undefined) => {
     }
 
     try {
-      await fetch("http://localhost:3000/user-jobs", {
+      const res = await fetch("http://localhost:3000/user-jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, jobId, status }),
       });
+
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+
       setSavedJobIds((prev) => new Set([...prev, jobId]));
-      toast({ title: "Job saved!", description: "Added to your saved jobs." });
+      toast({
+        title: status === "applied" ? "Marked applied" : "Job saved!",
+        description: data?.message || undefined,
+      });
       fetchSavedJobs();
       return true;
     } catch (error) {
@@ -70,6 +77,8 @@ export const useSavedJobs = (userId: string | number | undefined) => {
       return false;
     }
   };
+
+  const applyJob = async (jobId: number) => saveJob(jobId, "applied");
 
   const removeJob = async (jobId: number) => {
     if (!userId) return false;
@@ -108,6 +117,7 @@ export const useSavedJobs = (userId: string | number | undefined) => {
     savedJobIds,
     loading,
     saveJob,
+    applyJob,
     removeJob,
     refreshSavedJobs: fetchSavedJobs,
   };

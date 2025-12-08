@@ -16,10 +16,11 @@ interface SavedJob {
 interface SavedJobsSectionProps {
   jobs: SavedJob[];
   onRemove: (jobId: number) => void;
+  onApply?: (jobId: number) => void;
   loading?: boolean;
 }
 
-export const SavedJobsSection = ({ jobs, onRemove, loading }: SavedJobsSectionProps) => {
+export const SavedJobsSection = ({ jobs, onRemove, onApply, loading }: SavedJobsSectionProps) => {
   if (loading) {
     return (
       <div className="text-center py-8">
@@ -55,14 +56,26 @@ export const SavedJobsSection = ({ jobs, onRemove, loading }: SavedJobsSectionPr
                 </div>
                 <CardTitle className="text-lg">{job.job_title}</CardTitle>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onRemove(job.job_id)}
-                className="text-destructive hover:text-destructive hover:bg-destructive/10"
-              >
-                <Trash2 className="h-5 w-5" />
-              </Button>
+              <div className="flex items-center gap-2">
+                {job.status !== "applied" && onApply && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onApply(job.job_id)}
+                    className="text-primary hover:bg-primary/10"
+                  >
+                    Mark applied
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onRemove(job.job_id)}
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                >
+                  <Trash2 className="h-5 w-5" />
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent className="pt-0 space-y-2">
@@ -75,7 +88,7 @@ export const SavedJobsSection = ({ jobs, onRemove, loading }: SavedJobsSectionPr
               <Badge variant="secondary">{job.qualification}</Badge>
             )}
             {job.status && (
-              <Badge variant={job.status === "applied" ? "default" : "outline"}>
+              <Badge variant={job.status === "applied" ? "default" : "outline"} className="capitalize">
                 {job.status}
               </Badge>
             )}
