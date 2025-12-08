@@ -388,7 +388,7 @@ Our advanced database programs significantly enhance the intelligence, personali
 
 **Personalized, skill-driven recommendations**
 
-Our stored procedures—such as sp_RecommendCoursesAndMissingSkills and sp_UpdateCourseStatusAndRecommendJobs—perform multi-table analyses that the application alone cannot efficiently compute.
+Our stored procedures—such as ```sp_RecommendCoursesAndMissingSkills``` and ```sp_UpdateCourseStatusAndRecommendJobs—perform``` multi-table analyses that the application alone cannot efficiently compute.
 They:
 
 * Match users’ completed courses to job requirements through multi-relation joins.
