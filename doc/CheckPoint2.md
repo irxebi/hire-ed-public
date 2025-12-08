@@ -4,7 +4,40 @@
 
 ### CRUD Operations
 
+Using the CRUD operations on the ```UsersCourses``` table as example (can be found in HireEd/backend/controllers
+/userCoursesController.js):
 
+* Create
+
+```sql
+INSERT INTO UsersCourses (user_id, course_id, status, date_added)
+VALUES (?, ?, 'saved', NOW())
+ON DUPLICATE KEY UPDATE status = 'saved', date_added = NOW();
+```
+  
+* Read: 
+
+```sql
+SELECT uc.course_id, c.course_title, c.subject, c.rating, c.level, uc.status, uc.date_added
+FROM UsersCourses uc
+JOIN Courses c ON uc.course_id = c.course_id
+WHERE uc.user_id = ? AND uc.status = 'saved';
+```
+
+* Update: 
+
+```sql
+UPDATE UsersCourses
+SET status = 'completed', date_added = NOW()
+WHERE user_id = ? AND course_id = ?;
+```
+
+* Delete
+
+```sql
+DELETE FROM UsersCourses
+WHERE user_id = ? AND course_id = ? AND status = 'saved';
+```
 
 ### Search Functionality
 
