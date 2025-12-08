@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useSavedCourses } from "@/hooks/useSavedCourses";
 import { SavedCoursesSection } from "@/components/SavedCoursesSection";
 import { apiMe, apiSignOut } from "@/lib/auth";
+import { RecommendedJobs } from "@/components/RecommendedJobs";
 
 type AppUser = {
   user_id: number;
@@ -33,6 +34,8 @@ const Profile = () => {
   const [degree, setDegree] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(true);
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [loadingJobs, setLoadingJobs] = useState(false)
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -144,6 +147,57 @@ const Profile = () => {
   const handleCompleteCourse = async (courseId: number) => {
     await completeCourse(courseId);
     refreshSavedCourses();
+    await fetch("http://localhost:3000/jobs/recommendations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ user_id: user.user_id, course_id: courseId }),
+    });
+  };
+
+  const fetchRecommendedJobs = async () => {
+    if (!user) return;
+    setLoadingJobs(true);
+
+    try {
+      const res = await fetch("http://localhost:3000/jobs/recommendations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ 
+          userId: user.user_id, 
+          courseId: 0 
+        }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+
+      const data = await res.json(); // { skillAlignment, topJobs }
+      const { skillAlignment = [], topJobs = [] } = data;
+
+      const grouped = skillAlignment.reduce((acc: any, row: any) => {
+        if (!acc[row.job_id]) acc[row.job_id] = { aligned: 0, missing: 0, missingSkills: [] };
+        if (row.skill_status === "aligned") acc[row.job_id].aligned += 1;
+        else acc[row.job_id].missing += 1;
+        if (row.skill_status === "missing" && acc[row.job_id].missingSkills.length < 3) {
+          acc[row.job_id].missingSkills.push(row.skill_name);
+        }
+        return acc;
+      }, {});
+
+      const merged = topJobs.map((job: any) => ({
+        ...job,
+        aligned: grouped[job.job_id]?.aligned || 0,
+        missing: grouped[job.job_id]?.missing || 0,
+        missingSkills: grouped[job.job_id]?.missingSkills || [],
+      }));
+
+      setJobs(merged);
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setLoadingJobs(false);
+    }
   };
 
   if (loadingProfile) {
@@ -227,17 +281,6 @@ const Profile = () => {
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="bio">Bio</Label>
-                <Textarea
-                  id="bio"
-                  placeholder="Tell us a little about yourself"
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  rows={4}
-                />
-              </div>
-
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? "Updating..." : "Update Profile"}
               </Button>
@@ -290,18 +333,13 @@ const Profile = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Recomended Jobs</CardTitle>
+            <CardTitle>Recommended Jobs</CardTitle>
             <CardDescription>
-              Job recomendations based on your saved courses
+              Job recommendations based on your completed courses
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <SavedCoursesSection
-              courses={savedCourses}
-              onRemove={handleRemoveCourse}
-              onComplete={handleCompleteCourse}
-              loading={loadingSavedCourses}
-            />
+            <RecommendedJobs jobs={jobs} loading={loadingJobs} />
           </CardContent>
         </Card>
       </div>
