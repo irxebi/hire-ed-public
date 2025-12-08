@@ -58,6 +58,8 @@ WHERE user_id = ? AND course_id = ? AND status = 'saved';
 Refer to the Procedure section below for the specific query inside the procedure.
 
 (screenshot2)
+```sql
+```
 
 ## Advanced Database Features
 
