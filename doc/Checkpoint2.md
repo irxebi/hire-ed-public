@@ -40,13 +40,28 @@ WHERE user_id = ? AND course_id = ? AND status = 'saved';
 
 ### Search Functionality
 
+**Interface**
 
+<img width="1510" height="1334" alt="image" src="https://github.com/user-attachments/assets/931e220d-9d91-4e95-94a1-24c2ec98abd4" />
+
+(screenshot2)
+
+**Code**
+[Career to Course Search](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/HireEd/backend/controllers/courseController.js)
+[Course to Career Search](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/HireEd/backend/controllers/jobController.js)
+
+**Query Execution**
+
+<img width="2258" height="618" alt="image" src="https://github.com/user-attachments/assets/ae79dd67-9fed-4d3d-b502-325b8647b5ad" />
+Refer to the Procedure section below for the specific query inside the procedure.
+
+(screenshot2)
 
 ## Advanced Database Features
 
 ### Transactions
 
-The ```sp_UpdateCourseStatusAndRecommendJobs``` stored procedure is a **transactional** operation that updates the status of a user’s course(s) between ```saved``` and ```completed```, and simultaneously generates personalized job recommendations based on the skills the user has acquired from their completed courses. The procedure is designed to be called directly from an application, providing an atomic, consistent, and functional interface for course management and career guidance. 
+The ```sp_UpdateCourseStatusAndRecommendJobs``` procedure is a **transactional** operation that updates the status of a user’s course(s) between ```saved``` and ```completed```, and simultaneously generates personalized job recommendations based on the skills the user has acquired from their completed courses. The procedure is designed to be called directly from an application, providing an atomic, consistent, and functional interface for course management and career guidance. 
 
 **Advanced Query 1 - Top Job Recommendations:** Generate the top recommended jobs for the user based on the skills acquired from all completed courses.
 
@@ -241,7 +256,7 @@ END;
 
 ### Triggers
 
-The triggers ensure that critical entities (Companies or Institutions) cannot be deleted while dependent records (jobs or courses) exist.
+The triggers ensure that critical entities (```Companies``` or ```Institutions```) cannot be deleted while dependent records (jobs or courses) exist.
 
 ```sql
 CREATE TRIGGER prevent_company_delete
@@ -280,7 +295,7 @@ The ```Users``` table uses multiple types of constraints to ensure data integrit
 
 3. **Tuple-level Check (check_password_format)** – Enforces that each password has at least 6 characters, contains at least one uppercase letter, and at least one numeric digit.
 
-4. **Attribute-level constraints** – NOT NULL on user_id and password ensures these essential fields are always provided.
+4. **Attribute-level constraints** – ```NOT NULL``` on ```user_id``` and ```password``` ensures these essential fields are always provided.
 
 ```sql
 CREATE TABLE `Users` (
