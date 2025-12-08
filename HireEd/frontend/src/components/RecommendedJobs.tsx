@@ -30,7 +30,19 @@ export const RecommendedJobs = ({
 }: Props) => {
     if (loading) return <p className="text-sm text-muted-foreground">Loading jobs...</p>;
     const visibleJobs = jobs.filter(job => !savedJobIds.has(job.job_id));
-    if (!visibleJobs.length) return <p className="text-sm text-muted-foreground">No recommendations left. Saved jobs are hidden.</p>;
+
+    if (visibleJobs.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <Telescope className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+        <p className="text-muted-foreground">No recommendations yet.</p>
+        <p className="text-sm text-muted-foreground">
+          Complete some courses and come back for personalized job recommendations.
+        </p>
+      </div>
+    );
+  }
+
 
     const handleSaveToggle = (jobId: number) => {
         if (savedJobIds.has(jobId)) {
