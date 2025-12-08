@@ -47,7 +47,9 @@ WHERE user_id = ? AND course_id = ? AND status = 'saved';
 (screenshot2)
 
 **Code**
+
 [Career to Course Search](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/HireEd/backend/controllers/courseController.js)
+
 [Course to Career Search](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/HireEd/backend/controllers/jobController.js)
 
 **Query Execution**
