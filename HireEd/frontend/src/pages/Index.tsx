@@ -44,19 +44,13 @@ const Index = () => {
     setSearchQuery(career);
 
     try {
-      const res = await fetch(`http://localhost:3000/courses?course=${encodeURIComponent(career)}`);
+      const res = await fetch(
+        `http://localhost:3000/courses?job_title=${encodeURIComponent(career)}&user_id=${user?.user_id ?? 0}`,
+        { credentials: "include" }
+      );
       const data = await res.json();
 
-      const mappedCourses = data.map((course: any) => ({
-        course_id: course.course_id,
-        subject: course.subject,
-        course_title: course.course_title,
-        rating: course.rating,
-        level: course.level,
-        institution_id: course.institution_id,
-      }));
-
-      setCourses(mappedCourses);
+      setCourses(data.courses || []);
       setResultType("courses");
       scrollToResults();
     } catch (err) {
