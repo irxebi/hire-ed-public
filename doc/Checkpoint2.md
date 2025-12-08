@@ -44,7 +44,7 @@ WHERE user_id = ? AND course_id = ? AND status = 'saved';
 
 <img width="1510" height="1334" alt="image" src="https://github.com/user-attachments/assets/931e220d-9d91-4e95-94a1-24c2ec98abd4" />
 
-(screenshot2)
+<img width="2880" height="1720" alt="image" src="https://github.com/user-attachments/assets/88ab4fff-e922-48e4-9b57-9f139a89a78b" />
 
 **Code**
 
@@ -55,11 +55,10 @@ WHERE user_id = ? AND course_id = ? AND status = 'saved';
 **Query Execution**
 
 <img width="2258" height="618" alt="image" src="https://github.com/user-attachments/assets/ae79dd67-9fed-4d3d-b502-325b8647b5ad" />
-Refer to the Procedure section below for the specific query inside the procedure.
 
-(screenshot2)
-```sql
-```
+(Refer to the Procedure section below for the specific query inside the procedure.)
+
+<img width="2236" height="1174" alt="image" src="https://github.com/user-attachments/assets/b6655473-18f1-4b4e-83aa-dadd0446bda1" />
 
 ## Advanced Database Features
 
