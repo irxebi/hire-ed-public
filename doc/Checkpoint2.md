@@ -317,10 +317,6 @@ CREATE TABLE `Users` (
             AND REGEXP_LIKE(`password`, _utf8mb4'[0-9]')
         )
 ) 
-ENGINE=InnoDB 
-AUTO_INCREMENT=1019 
-DEFAULT CHARSET=utf8mb4 
-COLLATE=utf8mb4_0900_ai_ci;
 ```
 
 ## Project Report
