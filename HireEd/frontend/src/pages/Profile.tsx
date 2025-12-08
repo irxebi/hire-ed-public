@@ -167,6 +167,8 @@ const Profile = () => {
   const handleRemoveJob = async (jobId: number) => {
     await removeJob(jobId);
     refreshSavedJobs();
+    // Re-fetch recommendations so removed jobs can reappear if applicable
+    await fetchRecommendedJobs();
   };
 
   const handleToggleCourse = async (course_id: number) => {
