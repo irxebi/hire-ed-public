@@ -4,8 +4,7 @@
 
 ### CRUD Operations
 
-Using the CRUD operations on the ```UsersCourses``` table as example (can be found in HireEd/backend/controllers
-/userCoursesController.js):
+Using the CRUD operations on the UsersCourses table, implemented in ```HireEd/backend/controllers/userCoursesController.js```:
 
 * Create
 
