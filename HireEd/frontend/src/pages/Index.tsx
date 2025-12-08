@@ -3,6 +3,7 @@ import { Hero } from "@/components/Hero";
 import { SearchSection } from "@/components/SearchSection";
 import { ResultsSection } from "@/components/ResultsSection";
 import { useSavedCourses } from "@/hooks/useSavedCourses";
+import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { apiMe } from "@/lib/auth";
 
 interface User {
@@ -24,6 +25,7 @@ const Index = () => {
 
   // Fetch saved courses only when user is available
   const { savedCourseIds, saveCourse, removeCourse } = useSavedCourses(user?.user_id);
+  const { savedJobIds, saveJob, removeJob } = useSavedJobs(user?.user_id);
 
   const scrollToResults = () => {
     setTimeout(() => {
@@ -102,6 +104,9 @@ const Index = () => {
           savedCourseIds={savedCourseIds}
           onSaveCourse={saveCourse}
           onRemoveCourse={removeCourse}
+          savedJobIds={savedJobIds}
+          onSaveJob={saveJob}
+          onRemoveJob={removeJob}
         />
       </div>
     </div>

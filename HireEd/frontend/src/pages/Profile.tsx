@@ -13,9 +13,11 @@ import {
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useSavedCourses } from "@/hooks/useSavedCourses";
+import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { SavedCoursesSection } from "@/components/SavedCoursesSection";
 import { apiMe, apiSignOut } from "@/lib/auth";
 import { RecommendedJobs } from "@/components/RecommendedJobs";
+import { SavedJobsSection } from "@/components/SavedJobsSection";
 
 type AppUser = {
   user_id: number;
@@ -35,7 +37,7 @@ const Profile = () => {
   const [loading, setLoading] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [jobs, setJobs] = useState<any[]>([]);
-  const [loadingJobs, setLoadingJobs] = useState(false)
+  const [loadingJobs, setLoadingJobs] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -46,6 +48,14 @@ const Profile = () => {
     removeCourse,
     refreshSavedCourses,
   } = useSavedCourses(user?.user_id);
+  const {
+    savedJobs,
+    savedJobIds,
+    loading: loadingSavedJobs,
+    saveJob,
+    removeJob,
+    refreshSavedJobs,
+  } = useSavedJobs(user?.user_id);
 
   useEffect(() => {
     const loadUserData = async () => {
@@ -141,6 +151,16 @@ const Profile = () => {
   const handleRemoveCourse = async (courseId: number) => {
     await removeCourse(courseId);
     refreshSavedCourses();
+  };
+
+  const handleSaveJob = async (jobId: number) => {
+    await saveJob(jobId);
+    refreshSavedJobs();
+  };
+
+  const handleRemoveJob = async (jobId: number) => {
+    await removeJob(jobId);
+    refreshSavedJobs();
   };
 
   const handleToggleCourse = async (course_id: number) => {
@@ -349,7 +369,27 @@ const Profile = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <RecommendedJobs jobs={jobs} loading={loadingJobs} />
+            <RecommendedJobs
+              jobs={jobs}
+              loading={loadingJobs}
+              savedJobIds={savedJobIds}
+              onSaveJob={handleSaveJob}
+              onRemoveJob={handleRemoveJob}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Saved Jobs</CardTitle>
+            <CardDescription>Jobs you've bookmarked</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SavedJobsSection
+              jobs={savedJobs}
+              onRemove={handleRemoveJob}
+              loading={loadingSavedJobs}
+            />
           </CardContent>
         </Card>
       </div>

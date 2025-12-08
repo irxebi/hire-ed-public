@@ -7,11 +7,12 @@ exports.getSavedJobs = async (req, res) => {
     const { userId } = req.params;
 
     const [rows] = await pool.query(
-      "SELECT uj.job_id, j.job_title, j.company_name, j.salary_min, j.salary_max, j.qualification, uj.status, uj.date_added " +
-      "FROM UsersJobs uj " +
-      "JOIN Jobs j ON uj.job_id = j.job_id " +
-      "WHERE uj.user_id = ? " +
-      "ORDER BY uj.date_added DESC",
+      "SELECT uj.job_id, j.job_title, c.company_name, j.salary_min, j.salary_max, j.qualification, uj.status, uj.date_added " +
+        "FROM UsersJobs uj " +
+        "JOIN Jobs j ON uj.job_id = j.job_id " +
+        "LEFT JOIN Companies c ON j.company_id = c.company_id " +
+        "WHERE uj.user_id = ? " +
+        "ORDER BY uj.date_added DESC",
       [userId]
     );
 
