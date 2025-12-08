@@ -4,13 +4,17 @@
 
 ### CRUD Operations
 
+
+
 ### Search Functionality
+
+
 
 ## Advanced Database Features
 
 ### Transactions
 
-This stored procedure is a transactional operation that updates the status of a user’s course(s) between ```saved``` and ```completed```, and simultaneously generates personalized job recommendations based on the skills the user has acquired from their completed courses. The procedure is designed to be called directly from an application, providing an atomic, consistent, and functional interface for course management and career guidance. 
+The ```sp_UpdateCourseStatusAndRecommendJobs``` stored procedure is a **transactional** operation that updates the status of a user’s course(s) between ```saved``` and ```completed```, and simultaneously generates personalized job recommendations based on the skills the user has acquired from their completed courses. The procedure is designed to be called directly from an application, providing an atomic, consistent, and functional interface for course management and career guidance. 
 
 **Advanced Query 1 - Top Job Recommendations:** Generate the top recommended jobs for the user based on the skills acquired from all completed courses.
 
@@ -120,7 +124,7 @@ END;
 
 ### Procedures
 
-This stored procedure generates personalized course recommendations and identifies missing skills for a user based on the skills they have already acquired from completed courses. It is designed to be called directly from an application, providing an atomic and consistent view of course recommendations and skill gaps without modifying any data.
+The ```sp_RecommendCoursesAndMissingSkills``` stored procedure generates personalized course recommendations and identifies missing skills for a user based on the skills they have already acquired from completed courses. It is designed to be called directly from an application, providing an atomic and consistent view of course recommendations and skill gaps without modifying any data.
 
 **Advanced Query 1 – Top Course Recommendations:** Generate the top 15 courses most aligned with a target job title, based on skills required for that job.
 
@@ -270,30 +274,87 @@ COLLATE=utf8mb4_0900_ai_ci;
 ```
 
 ## Project Report
-***1. Please list out changes in the directions of your project if the final project is different from your original proposal (based on your stage 1 proposal submission).**
+**1. Please list out changes in the directions of your project if the final project is different from your original proposal (based on your stage 1 proposal submission).**
    
-   somethin thine
+The overall direction of our project remained consistent with the Stage 1 proposal. We continue to provide bidirectional matching between courses and jobs based on skills. Additionally, users can save jobs and courses of interest and track their progress through status updates. Minor schema enhancements, such as adding status columns in the relationship tables and a password column in the ```Users``` table (hashed for security), were made to improve functionality and user experience.
   
 **2. Discuss what you think your application achieved or failed to achieve regarding its usefulness.**
 
-
-
+Our application successfully implements the core functionality of course-to-job and job-to-course skill-based matching. The advanced database programs—such as procedures for recommending courses, computing missing skills, and tracking user progress—work effectively to support this functionality. However, the search conditions are somewhat strict and inflexible, and the skills extracted from course and job descriptions are not fully comprehensive or descriptive. As a result, the search results are more limited than expected. While the database programs perform as intended, the application could be improved with more sophisticated skill extraction and more flexible search strategies beyond simple ```LIKE``` queries.
 
 **3. Discuss if you changed the schema or source of the data for your application.**
 
+We did not change our data sources from the proposal. The only exception was the Users table, where we had no external dataset. To address this, we used the Faker Python library to generate mock user data.
 
+We also enhanced the schema with additional integrity constraints:
+
+* a UNIQUE constraint on email
+
+* a CHECK constraint enforcing password complexity
+
+* a new password column (hashed before insertion)
+
+These changes improved data validity and security without altering the core dataset sources.
 
 **4. Discuss what you change to your ER diagram and/or your table implementations. What are some differences between the original design and the final design? Why? What do you think is a more suitable design?**
 
+In our UML diagram, we did not show the UsersCourses or UsersJobs relationships because we initially treated them as simple many-to-many tables containing only two foreign keys as their composite primary key. 
 
+However, during implementation we discovered the need to store user-specific information, such as:
+
+* UsersCourses.status (```saved``` / ```completed```)
+
+* UsersJobs.status (```saved``` / ```applied```)
+
+Adding these attributes converted the relationships into full associative entities, which required updating the table implementations even though the UML diagram remained simplified.
+
+We also added:
+
+* a password column (hashed) in the Users table, which was not part of the UML diagram
+
+* two referential integrity triggers preventing deletion of companies or institutions that still have dependent jobs or courses
+
+These updates made the final design more suitable because they support personalization, enforce data integrity, and enable secure authentication—capabilities that were not captured in the initial abstract UML representation.
 
 **5. Discuss what functionalities you added or removed. Why?**
 
+We expanded the functionality of our application beyond simply allowing users to view courses and jobs. In the final design, we added interactive features that let users save items of interest and update their status over time.
 
+Specifically, users can now:
+
+* Save courses they plan to take and later mark them as ```completed```.
+
+* Save jobs they are interested in and update their status to ```applied```.
+
+These enhancements leverage our existing relationship tables (UsersCourses and UsersJobs) and transform them from passive linkage tables into meaningful user-specific tracking tools.
+
+We added these features because they create a more personalized, engaging, and realistic user experience. By allowing users to build a learning plan, track progress, and manage their job search activity, the application becomes far more useful than a simple catalog of listings.
+
+No major functionalities were removed; rather, the system was expanded to better support real-world workflow and user-centered design.
 
 **6. Explain how you think your advanced database programs complement your application.**
 
+Our advanced database programs significantly enhance the intelligence, personalization, and reliability of the application. Rather than functioning as a simple data lookup system, the database actively participates in generating insights and enforcing business rules that directly improve user experience.
 
+**Personalized, skill-driven recommendations**
+
+Our stored procedures—such as sp_RecommendCoursesAndMissingSkills and sp_UpdateCourseStatusAndRecommendJobs—perform multi-table analyses that the application alone cannot efficiently compute.
+They:
+
+* Match users’ completed courses to job requirements through multi-relation joins.
+
+* Compute recommended jobs ranked by skill alignment.
+
+* Identify missing skills the user should acquire next.
+
+* Recommend courses that fill those gaps.
+
+Because these computations happen inside the database, the application simply receives high-quality, pre-processed recommendations, keeping the frontend fast and reducing backend complexity.
+
+**Dynamic updates tied directly to user actions**
+
+The transaction-based procedure that toggles course statuses (saved ↔ completed) ensures that each user action automatically triggers a recalculation of personalized job suggestions.
+This creates a responsive, adaptive application where the results evolve as the user progresses through courses.
 
 **7. Each team member should describe one technical challenge that the team encountered.  This should be sufficiently detailed such that another future team could use this as helpful advice if they were to start a similar project or where to maintain your project.**
 
@@ -305,14 +366,13 @@ Lucy - One significant challenge I faced was connecting the frontend with the ba
 
 **8. Are there other things that changed comparing the final application with the original proposal?**
 
-
+No—there were no additional changes beyond what we have already discussed in the previous answers.
 
 **9. Describe future work that you think, other than the interface, that the application can improve on.**
 
 Beyond improving the interface, one major area for future enhancement is automating skill extraction using large language models (LLMs). Currently, our application relies entirely on manually curated database entries that list the skills required by each job or taught by each course. This means that adding a new job or course requires us to manually extract the relevant skills and input them into the system, which is time-consuming and prone to inconsistency.
 
 Integrating an LLM to automatically identify and categorize skills from job descriptions or course syllabi would greatly increase efficiency and scalability. It would reduce manual work, keep the database more up-to-date, and allow the system to adapt to new job postings or course updates with minimal human intervention. Overall, this enhancement would make the application much more robust and practical for real-world use.
-
 
 **10. Describe the final division of labor and how well you managed teamwork.**
 
