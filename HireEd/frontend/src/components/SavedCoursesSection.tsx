@@ -16,8 +16,9 @@ interface SavedCourse {
 interface SavedCoursesSectionProps {
   courses: SavedCourse[];
   onRemove: (courseId: number) => void;
-  onComplete: (courseId: number) => void;
+  onComplete?: (courseId: number) => void;
   loading?: boolean;
+  disableComplete?: boolean;
 }
 
 export const SavedCoursesSection = ({
@@ -25,6 +26,7 @@ export const SavedCoursesSection = ({
   onRemove,
   onComplete,
   loading,
+  disableComplete,
 }: SavedCoursesSectionProps) => {
   if (loading) {
     return (
@@ -72,14 +74,16 @@ export const SavedCoursesSection = ({
                 )}
                 
                 {/* Mark Complete Button */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onComplete(course.course_id)}
-                  className="text-primary hover:bg-primary/10"
-                >
-                  Complete
-                </Button>
+                {!disableComplete && onComplete && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onComplete(course.course_id)}
+                    className="text-primary hover:bg-primary/10"
+                  >
+                    Complete
+                  </Button>
+                )}
 
                 {/* Remove Button */}
                 <Button

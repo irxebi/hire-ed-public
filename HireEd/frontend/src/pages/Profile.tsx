@@ -44,7 +44,6 @@ const Profile = () => {
     completedCourses,
     loading: loadingSavedCourses,
     removeCourse,
-    completeCourse,
     refreshSavedCourses,
   } = useSavedCourses(user?.user_id);
 
@@ -144,18 +143,25 @@ const Profile = () => {
     refreshSavedCourses();
   };
 
-  const handleCompleteCourse = async (courseId: number) => {
-    await completeCourse(courseId);
-    refreshSavedCourses();
-    await fetch("http://localhost:3000/jobs/recommendations", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ user_id: user.user_id, course_id: courseId }),
-    });
+  const handleToggleCourse = async (course_id: number) => {
+    if (!user) return;
+    try {
+      await fetch("http://localhost:3000/jobs/recommendations", {
+        method: "POST",
+        headers: { "Content-Type": "application.json"},
+        credentials: "include",
+        body: JSON.stringify({user_id: user.user_id, course_id: course_id })
+      });
+      await refreshSavedCourses();
+      await fetchRecommendedJobs();
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
   };
 
-  const fetchRecommendedJobs = async () => {
+
+  const fetchRecommendedJobs = async (course_id: number = 0) => {
     if (!user) return;
     setLoadingJobs(true);
 
@@ -165,8 +171,8 @@ const Profile = () => {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({ 
-          userId: user.user_id, 
-          courseId: 0 
+          user_id: user.user_id, 
+          course_id: course_id 
         }),
       });
       if (!res.ok) throw new Error(await res.text());
@@ -199,6 +205,12 @@ const Profile = () => {
       setLoadingJobs(false);
     }
   };
+
+  useEffect(() => {
+    if (user) {
+      fetchRecommendedJobs(); // defaults to course_id = 0
+    }
+  }, [user]);
 
   if (loadingProfile) {
     return (
@@ -308,7 +320,7 @@ const Profile = () => {
             <SavedCoursesSection
               courses={savedCourses}
               onRemove={handleRemoveCourse}
-              onComplete={handleCompleteCourse}
+              onComplete={handleToggleCourse}
               loading={loadingSavedCourses}
             />
           </CardContent>
@@ -323,10 +335,8 @@ const Profile = () => {
             <SavedCoursesSection
               courses={completedCourses}
               onRemove={handleRemoveCourse}
-              onComplete={handleCompleteCourse}
               loading={loadingSavedCourses}
-              // optionally disable complete button since they are already done
-              // disableCompledtebutton={true}
+              disableComplete
             />
           </CardContent>
         </Card>

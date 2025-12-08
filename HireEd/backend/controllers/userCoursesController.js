@@ -10,7 +10,8 @@ exports.getSavedCourses = async (req, res) => {
       "SELECT uc.course_id, c.course_title, c.subject, c.rating, c.level, uc.status, uc.date_added " +
       "FROM UsersCourses uc " +
       "JOIN Courses c ON uc.course_id = c.course_id " +
-      "WHERE uc.user_id = ? AND uc.status = 'saved'",
+      "WHERE uc.user_id = ?" +
+      "ORDER BY uc.date_added DESC",
       [userId]
     );
 
@@ -49,7 +50,7 @@ exports.removeCourse = async (req, res) => {
     const { userId, courseId } = req.body;
 
     await pool.query(
-      "DELETE FROM UsersCourses WHERE user_id = ? AND course_id = ? AND status = 'saved'",
+      "DELETE FROM UsersCourses WHERE user_id = ? AND course_id = ?",
       [userId, courseId]
     );
 
@@ -60,23 +61,23 @@ exports.removeCourse = async (req, res) => {
   }
 };
 
-// Mark a course as completed
-exports.completeCourse = async (req, res) => {
-  try {
-    const pool = await db;
-    const { userId, courseId } = req.body;
-    const [result] = await pool.query(
-      "UPDATE UsersCourses SET status = 'completed', date_added = NOW() WHERE user_id = ? AND course_id = ?",
-      [userId, courseId]
-    );
+// // Mark a course as completed
+// exports.completeCourse = async (req, res) => {
+//   try {
+//     const pool = await db;
+//     const { userId, courseId } = req.body;
+//     const [result] = await pool.query(
+//       "UPDATE UsersCourses SET status = 'completed', date_added = NOW() WHERE user_id = ? AND course_id = ?",
+//       [userId, courseId]
+//     );
 
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ message: "Course not found" });
-    }
+//     if (result.affectedRows === 0) {
+//       return res.status(404).json({ message: "Course not found" });
+//     }
 
-    res.json({ message: "Course marked as completed" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Database error");
-  }
-};
+//     res.json({ message: "Course marked as completed" });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).send("Database error");
+//   }
+// };
