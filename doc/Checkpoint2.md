@@ -1,4 +1,4 @@
-# Check Point 2
+# Checkpoint 2
 
 ## Application Requirements
 
