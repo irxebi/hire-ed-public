@@ -50,11 +50,11 @@ export const SearchSection = ({ onCareerSearch, onCourseSearch }: SearchSectionP
         <Tabs defaultValue="career" className="max-w-3xl mx-auto">
           <TabsList className="grid w-full grid-cols-2 mb-8">
             <TabsTrigger value="career" className="gap-2">
-              <Briefcase className="h-4 w-4" />
+              <Briefcase className="h-4 w-4 text-primary" />
               Career to Courses
             </TabsTrigger>
             <TabsTrigger value="courses" className="gap-2">
-              <GraduationCap className="h-4 w-4" />
+              <GraduationCap className="h-4 w-4 text-secondary" />
               Courses to Career
             </TabsTrigger>
           </TabsList>
