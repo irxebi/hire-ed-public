@@ -4,7 +4,7 @@
 
 ### CRUD Operations
 
-Using the CRUD operations on the UsersCourses table, implemented in [HireEd/backend/controllers/userCoursesController.js](https://www.example.com](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/HireEd/backend/controllers/userCoursesController.js)):
+Using the CRUD operations on the ```UsersCourses``` table as example, implemented in [HireEd/backend/controllers/userCoursesController.js](https://www.example.com](https://github.com/cs411-alawini/fa25-cs411-team121-121/blob/main/HireEd/backend/controllers/userCoursesController.js)):
 
 * Create
 
