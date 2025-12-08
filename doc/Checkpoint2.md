@@ -330,7 +330,7 @@ The overall direction of our project remained consistent with the Stage 1 propos
   
 **2. Discuss what you think your application achieved or failed to achieve regarding its usefulness.**
 
-Our application successfully implements the core functionality of course-to-job and job-to-course skill-based matching. The advanced database programs—such as procedures for recommending courses, computing missing skills, and tracking user progress—work effectively to support this functionality. However, the search conditions are somewhat strict and inflexible, and the skills extracted from course and job descriptions are not fully comprehensive or descriptive. As a result, the search results are more limited than expected. While the database programs perform as intended, the application could be improved with more sophisticated skill extraction and more flexible search strategies beyond simple ```LIKE``` queries.
+Our application successfully implements the core functionality of course-to-job and job-to-course skill-based matching. The advanced database programs—such as procedures for recommending courses, computing missing skills, and tracking user progress—work effectively to support this functionality. However, the search conditions are somewhat strict and inflexible, and the skills extracted from course and job descriptions are not fully comprehensive. As a result, the search results are more limited than expected. While the database programs perform as intended, the application could be improved with more sophisticated skill extraction and more flexible search strategies beyond simple ```LIKE``` queries.
 
 **3. Discuss if you changed the schema or source of the data for your application.**
 
