@@ -60,9 +60,6 @@ export const Hero = ({ onGetStarted }: HeroProps) => {
             <Button size="lg" onClick={onGetStarted} className="gap-2">
               Get Started <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button size="lg" variant="outline">
-              Learn More
-            </Button>
           </div>
           
           <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
