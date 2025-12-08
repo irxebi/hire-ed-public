@@ -334,7 +334,9 @@ Our application successfully implements the core functionality of course-to-job 
 
 **3. Discuss if you changed the schema or source of the data for your application.**
 
-We did not change our data sources from the proposal. The only exception was the Users table, where we had no external dataset. To address this, we used the Faker Python library to generate mock user data.
+We modified the source of our job data from what was proposed. In the proposal, we planned to use the **O*NET® 30.0 Database**, but we found it was not sufficiently descriptive for our skill matching. We therefore switched to a [**Kaggle**](https://www.kaggle.com/datasets/ravindrasinghrana/job-description-dataset) dataset containing more detailed job postings, which allowed for richer skill extraction and better recommendations.
+
+The Users table remained synthetic, generated using the Faker Python library, since no external dataset was available.
 
 We also enhanced the schema with additional integrity constraints:
 
