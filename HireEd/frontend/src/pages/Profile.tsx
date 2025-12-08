@@ -148,7 +148,7 @@ const Profile = () => {
     try {
       await fetch("http://localhost:3000/jobs/recommendations", {
         method: "POST",
-        headers: { "Content-Type": "application.json"},
+        headers: { "Content-Type": "application/json"},
         credentials: "include",
         body: JSON.stringify({user_id: user.user_id, course_id: course_id })
       });

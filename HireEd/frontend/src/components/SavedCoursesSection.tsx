@@ -26,7 +26,7 @@ export const SavedCoursesSection = ({
   onRemove,
   onComplete,
   loading,
-  disableComplete,
+  disableComplete = false,
 }: SavedCoursesSectionProps) => {
   if (loading) {
     return (

@@ -1,5 +1,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Bookmark, BookmarkCheck } from "lucide-react";
 
 type Job = {
     job_id: number;
@@ -14,27 +16,58 @@ type Job = {
 type Props = {
     jobs: Job[];
     loading?: boolean;
+    savedJobIds?: Set<number>;
+    onSaveJob?: (jobId: number) => void;
+    onRemoveJob?: (jobId: number) => void;
 };
 
-export const RecommendedJobs = ({ jobs, loading }: Props) => {
+export const RecommendedJobs = ({
+    jobs,
+    loading,
+    savedJobIds = new Set(),
+    onSaveJob,
+    onRemoveJob,
+}: Props) => {
     if (loading) return <p className="text-sm text-muted-foreground">Loading jobs...</p>;
     if (!jobs.length) return <p className="text-sm text-muted-foreground">No recommendations yet.</p>;
+
+    const handleSaveToggle = (jobId: number) => {
+        if (savedJobIds.has(jobId)) {
+            onRemoveJob?.(jobId);
+        } else {
+            onSaveJob?.(jobId);
+        }
+    };
 
     return (
         <div className="space-y-4">
         {jobs.map((job) => (
             <Card key={job.job_id} className="border">
             <CardContent className="pt-4">
-                <div className="flex items-center justify-between">
-                <div>
-                    <p className="font-semibold">{job.job_title}</p>
-                    <p className="text-sm text-muted-foreground">{job.company_name}</p>
-                </div>
-                {typeof job.matching_skills === "number" && (
-                    <span className="text-sm text-muted-foreground">
-                    {job.matching_skills} matching skills
-                    </span>
-                )}
+                <div className="flex items-start justify-between gap-4">
+                    <div>
+                        <p className="font-semibold">{job.job_title}</p>
+                        <p className="text-sm text-muted-foreground">{job.company_name}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        {typeof job.matching_skills === "number" && (
+                            <span className="text-sm text-muted-foreground">
+                            {job.matching_skills} matching skills
+                            </span>
+                        )}
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleSaveToggle(job.job_id)}
+                            className={savedJobIds.has(job.job_id) ? "text-primary" : "text-muted-foreground hover:text-primary"}
+                        >
+                            {savedJobIds.has(job.job_id) ? (
+                                <BookmarkCheck className="h-5 w-5" />
+                            ) : (
+                                <Bookmark className="h-5 w-5" />
+                            )}
+                        </Button>
+                    </div>
                 </div>
                 {(job.aligned || job.missing) && (
                 <p className="text-sm text-muted-foreground mt-2">

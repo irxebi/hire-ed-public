@@ -189,6 +189,9 @@ interface ResultsSectionProps {
   savedCourseIds?: Set<number>;
   onSaveCourse?: (courseId: number) => void;
   onRemoveCourse?: (courseId: number) => void;
+  savedJobIds?: Set<number>;
+  onSaveJob?: (jobId: number) => void;
+  onRemoveJob?: (jobId: number) => void;
 }
 
 const ratingClass = (rating: number) => {
@@ -250,6 +253,9 @@ export const ResultsSection = ({
   savedCourseIds = new Set(),
   onSaveCourse,
   onRemoveCourse,
+  savedJobIds = new Set(),
+  onSaveJob,
+  onRemoveJob,
 }: ResultsSectionProps) => {
   if (!type) return null;
 
@@ -258,6 +264,14 @@ export const ResultsSection = ({
       onRemoveCourse?.(courseId);
     } else {
       onSaveCourse?.(courseId);
+    }
+  };
+
+  const handleJobSaveToggle = (jobId: number) => {
+    if (savedJobIds.has(jobId)) {
+      onRemoveJob?.(jobId);
+    } else {
+      onSaveJob?.(jobId);
     }
   };
 
@@ -349,53 +363,70 @@ export const ResultsSection = ({
 
           {type === "careers" && careers && (
             <div className="space-y-4">
-              {careers.map((career, index) => (
-                <Card
-                  key={career.job_id || index}
-                  className="hover:shadow-lg transition-shadow"
-                >
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <TrendingUp className="h-5 w-5 text-primary" />
-                          <span className="text-sm font-medium text-muted-foreground">
-                            Career Opportunity
-                          </span>
+              {careers.map((career, index) => {
+                const jobId = career.job_id || index;
+                const isSavedJob = savedJobIds.has(jobId);
+
+                return (
+                  <Card
+                    key={jobId}
+                    className="hover:shadow-lg transition-shadow"
+                  >
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <TrendingUp className="h-5 w-5 text-primary" />
+                            <span className="text-sm font-medium text-muted-foreground">
+                              Career Opportunity
+                            </span>
+                          </div>
+                          <CardTitle className="text-xl">
+                            {career.job_title}
+                          </CardTitle>
                         </div>
-                        <CardTitle className="text-xl">
-                          {career.job_title}
-                        </CardTitle>
-                      </div>
-                      <div className="text-right">
-                        {career.salary_min && career.salary_max && (
-                          <>
-                            <div className="text-xl font-bold text-teal-500">
-                              ${career.salary_min.toLocaleString()} - $
-                              {career.salary_max.toLocaleString()}
+                        <div className="flex items-center gap-3">
+                          {career.salary_min && career.salary_max && (
+                            <div className="text-right">
+                              <div className="text-xl font-bold text-teal-500">
+                                ${career.salary_min.toLocaleString()} - $
+                                {career.salary_max.toLocaleString()}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                Salary Range
+                              </div>
                             </div>
-                            <div className="text-xs text-muted-foreground">
-                              Salary Range
-                            </div>
-                          </>
-                        )}
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleJobSaveToggle(jobId)}
+                            className={isSavedJob ? "text-primary" : "text-muted-foreground hover:text-primary"}
+                          >
+                            {isSavedJob ? (
+                              <BookmarkCheck className="h-5 w-5" />
+                            ) : (
+                              <Bookmark className="h-5 w-5" />
+                            )}
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {career.qualification && (
-                      <div>
-                        <p className="text-sm font-medium mb-2">
-                          Required Qualification:
-                        </p>
-                        <Badge className={qualificationJob(career.qualification)}>
-                          {career.qualification}
-                        </Badge>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {career.qualification && (
+                        <div>
+                          <p className="text-sm font-medium mb-2">
+                            Required Qualification:
+                          </p>
+                          <Badge className={qualificationJob(career.qualification)}>
+                            {career.qualification}
+                          </Badge>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           )}
         </div>

@@ -22,7 +22,7 @@ exports.getSavedJobs = async (req, res) => {
   }
 };
 
-// Save a job for a user (defaults to saved status)
+// save a job for a user (defaults to saved status)
 exports.saveJob = async (req, res) => {
   try {
     const pool = await db;
