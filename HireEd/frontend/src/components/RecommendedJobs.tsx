@@ -29,7 +29,8 @@ export const RecommendedJobs = ({
     onRemoveJob,
 }: Props) => {
     if (loading) return <p className="text-sm text-muted-foreground">Loading jobs...</p>;
-    if (!jobs.length) return <p className="text-sm text-muted-foreground">No recommendations yet.</p>;
+    const visibleJobs = jobs.filter(job => !savedJobIds.has(job.job_id));
+    if (!visibleJobs.length) return <p className="text-sm text-muted-foreground">No recommendations left. Saved jobs are hidden.</p>;
 
     const handleSaveToggle = (jobId: number) => {
         if (savedJobIds.has(jobId)) {
@@ -41,7 +42,7 @@ export const RecommendedJobs = ({
 
     return (
         <div className="space-y-4">
-        {jobs.map((job) => (
+        {visibleJobs.map((job) => (
             <Card key={job.job_id} className="border">
             <CardContent className="pt-4">
                 <div className="flex items-start justify-between gap-4">

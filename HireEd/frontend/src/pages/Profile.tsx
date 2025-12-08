@@ -53,6 +53,7 @@ const Profile = () => {
     savedJobIds,
     loading: loadingSavedJobs,
     saveJob,
+    applyJob,
     removeJob,
     refreshSavedJobs,
   } = useSavedJobs(user?.user_id);
@@ -155,6 +156,11 @@ const Profile = () => {
 
   const handleSaveJob = async (jobId: number) => {
     await saveJob(jobId);
+    refreshSavedJobs();
+  };
+
+  const handleApplyJob = async (jobId: number) => {
+    await applyJob(jobId);
     refreshSavedJobs();
   };
 
@@ -388,6 +394,7 @@ const Profile = () => {
             <SavedJobsSection
               jobs={savedJobs}
               onRemove={handleRemoveJob}
+              onApply={handleApplyJob}
               loading={loadingSavedJobs}
             />
           </CardContent>
